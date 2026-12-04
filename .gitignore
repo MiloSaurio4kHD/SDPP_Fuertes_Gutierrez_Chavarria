@@ -3,3 +3,7 @@ node_modules/
 coverage/
 reporte-jest.json
 tests/resultados/
+.claude/
+.playwright-mcp/
+skills-lock.json
+.neon
