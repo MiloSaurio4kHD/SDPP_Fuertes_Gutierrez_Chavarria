@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Gestión de fincas</title>
+  <rect width="64" height="64" rx="14" fill="#1d4433"/>
+  <path d="M19 30a13 13 0 0 1 26 0z" fill="#e8b931"/>
+  <g stroke="#5fae84" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M32 34v20"/>
+    <path d="M28 34 18 54"/>
+    <path d="M36 34l10 20"/>
+    <path d="M24 34 7 50"/>
+    <path d="M40 34l17 16"/>
+  </g>
+  <path d="M8 32h48" stroke="#e8b931" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

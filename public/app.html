@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestión de fincas</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link href="vendor/fuente/400.css" rel="stylesheet">
+  <link href="vendor/fuente/600.css" rel="stylesheet">
+  <link href="vendor/fuente/700.css" rel="stylesheet">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="marco">
+    <aside class="lateral">
+      <div class="marca"><img src="img/logo.svg" alt="" width="36" height="36">Gestión de fincas</div>
+      <nav aria-label="Secciones">
+        <a class="nav-ico nav-resumen" href="#resumen" data-vista="resumen">Resumen</a>
+        <a class="nav-ico nav-trabajadores" href="#trabajadores" data-vista="trabajadores">Trabajadores</a>
+        <a class="nav-ico nav-usuarios" href="#usuarios" data-vista="usuarios" data-permiso="usuarios.gestionar" hidden>Usuarios</a>
+      </nav>
+      <div class="cuenta">
+        <strong id="nombreUsuario"></strong>
+        <span id="rolUsuario"></span><br>
+        <button type="button" id="btnContrasena">Cambiar contraseña</button><br>
+        <button type="button" id="btnSalir">Salir</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Resumen -->
+      <section id="vista-resumen" hidden>
+        <div class="resumen-cabecera">
+          <div>
+            <h1>Resumen de la finca</h1>
+            <p id="fechaHoy"></p>
+          </div>
+        </div>
+        <div class="cifras">
+          <article class="cifra-tarjeta">
+            <span class="cifra-ico ico-gente" aria-hidden="true"></span>
+            <h2>Trabajadores activos</h2>
+            <strong id="rActivos">—</strong>
+            <small>Registrados en la finca</small>
+          </article>
+          <article class="cifra-tarjeta">
+            <span class="cifra-ico ico-salida" aria-hidden="true"></span>
+            <h2>Dados de baja</h2>
+            <strong id="rInactivos">—</strong>
+            <small>Se conservan sus datos</small>
+          </article>
+          <article class="cifra-tarjeta">
+            <span class="cifra-ico ico-banco" aria-hidden="true"></span>
+            <h2>Cuentas en Banco Pichincha</h2>
+            <div class="reparto" id="rCuentas"></div>
+          </article>
+        </div>
+        <div class="resumen-fila">
+          <article class="tarjeta">
+            <h2>Altas y bajas en los últimos 12 meses</h2>
+            <div class="leyenda"><span class="serie-altas">Altas</span><span class="serie-bajas">Bajas</span></div>
+            <div class="grafico" id="rGrafico"></div>
+          </article>
+          <article class="tarjeta">
+            <h2>Ingresos recientes</h2>
+            <ul class="recientes" id="rRecientes"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Trabajadores -->
+      <section id="vista-trabajadores" class="panel" hidden>
+        <div class="cabecera">
+          <div>
+            <h1>Trabajadores</h1>
+            <p>Personal de la finca y la cuenta donde recibe sus pagos.</p>
+          </div>
+          <button class="btn btn-primary ico ico-mas" id="btnNuevoTrabajador" data-permiso="trabajadores.gestionar">Registrar trabajador</button>
+        </div>
+        <form class="filtros" id="filtrosTrabajadores" role="search">
+          <input class="form-control" name="texto" type="search" placeholder="Buscar por cédula, nombres o apellidos" aria-label="Buscar trabajador">
+          <fieldset class="chips">
+            <legend class="visually-hidden">Estado</legend>
+            <label><input type="radio" name="estado" value="activos" checked>Activos <span data-cuenta="activos"></span></label>
+            <label><input type="radio" name="estado" value="inactivos">De baja <span data-cuenta="inactivos"></span></label>
+            <label><input type="radio" name="estado" value="todos">Todos <span data-cuenta="todos"></span></label>
+          </fieldset>
+        </form>
+        <div class="tabla">
+          <table class="table table-hover">
+            <thead><tr><th>Trabajador</th><th>Celular</th><th>Cuenta</th><th>Ingreso</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <tbody id="filasTrabajadores"></tbody>
+          </table>
+        </div>
+        <div class="paginacion">
+          <span id="resumenTrabajadores"></span>
+          <div class="btn-group">
+            <button class="btn btn-outline-primary btn-sm" id="pagAnterior">Anterior</button>
+            <button class="btn btn-outline-primary btn-sm" id="pagSiguiente">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Usuarios -->
+      <section id="vista-usuarios" class="panel" hidden>
+        <div class="cabecera">
+          <div>
+            <h1>Usuarios</h1>
+            <p>Quién puede ingresar al sistema y qué puede hacer.</p>
+          </div>
+          <button class="btn btn-primary ico ico-mas" id="btnNuevoUsuario">Crear usuario</button>
+        </div>
+        <div class="tabla">
+          <table class="table table-hover">
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <tbody id="filasUsuarios"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Formulario de trabajador -->
+  <div class="modal fade" id="modalTrabajador" tabindex="-1" aria-labelledby="tituloTrabajador" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="formTrabajador" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="tituloTrabajador">Registrar trabajador</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" data-error-general></div>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="tCedula">Cédula</label>
+              <input class="form-control cifra" id="tCedula" name="cedula" inputmode="numeric" maxlength="10" required>
+              <div class="invalid-feedback" data-campo="cedula"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tNombres">Nombres</label>
+              <input class="form-control" id="tNombres" name="nombres" required>
+              <div class="invalid-feedback" data-campo="nombres"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tApellidos">Apellidos</label>
+              <input class="form-control" id="tApellidos" name="apellidos" required>
+              <div class="invalid-feedback" data-campo="apellidos"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tNacimiento">Fecha de nacimiento</label>
+              <input class="form-control" id="tNacimiento" name="fechaNacimiento" type="date" required>
+              <div class="invalid-feedback" data-campo="fechaNacimiento"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tCelular">Celular <span class="text-body-secondary fw-normal">(opcional)</span></label>
+              <input class="form-control cifra" id="tCelular" name="celular" inputmode="numeric" maxlength="10">
+              <div class="invalid-feedback" data-campo="celular"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tCorreo">Correo <span class="text-body-secondary fw-normal">(opcional)</span></label>
+              <input class="form-control" id="tCorreo" name="correo" type="email">
+              <div class="invalid-feedback" data-campo="correo"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tTipo">Tipo de cuenta</label>
+              <select class="form-select" id="tTipo" name="tipoCuenta"><option value="AHORROS">Ahorros</option><option value="CORRIENTE">Corriente</option></select></div>
+            <div class="col-md-4"><label class="form-label" for="tCuenta">Cuenta Banco Pichincha</label>
+              <input class="form-control cifra" id="tCuenta" name="numeroCuenta" inputmode="numeric" maxlength="10" required>
+              <div class="invalid-feedback" data-campo="numeroCuenta"></div></div>
+            <div class="col-md-4"><label class="form-label" for="tIngreso">Fecha de ingreso</label>
+              <input class="form-control" id="tIngreso" name="fechaIngreso" type="date" required>
+              <div class="invalid-feedback" data-campo="fechaIngreso"></div></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar trabajador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dar de baja -->
+  <div class="modal fade" id="modalBaja" tabindex="-1" aria-labelledby="tituloBaja" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formBaja" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="tituloBaja">Dar de baja</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="textoBaja"></p>
+          <label class="form-label" for="bFecha">Fecha de salida</label>
+          <input class="form-control" id="bFecha" name="fechaSalida" type="date" required>
+          <div class="invalid-feedback" data-campo="fechaSalida"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Dar de baja</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Formulario de usuario -->
+  <div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="tituloUsuario" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formUsuario" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="tituloUsuario">Crear usuario</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" data-error-general></div>
+          <div class="mb-3"><label class="form-label" for="uNombres">Nombre</label>
+            <input class="form-control" id="uNombres" name="nombres" required>
+            <div class="invalid-feedback" data-campo="nombres"></div></div>
+          <div class="mb-3"><label class="form-label" for="uCorreo">Correo</label>
+            <input class="form-control" id="uCorreo" name="correo" type="email" required>
+            <div class="invalid-feedback" data-campo="correo"></div></div>
+          <div class="mb-3"><label class="form-label" for="uContrasena">Contraseña inicial</label>
+            <input class="form-control" id="uContrasena" name="contrasena" type="password" autocomplete="new-password" required>
+            <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula y número.</div>
+            <div class="invalid-feedback" data-campo="contrasena"></div></div>
+          <div class="mb-1"><label class="form-label" for="uRol">Rol</label>
+            <select class="form-select" id="uRol" name="rolId"></select>
+            <div class="invalid-feedback" data-campo="rolId"></div></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cambiar contraseña -->
+  <div class="modal fade" id="modalContrasena" tabindex="-1" aria-labelledby="tituloContrasena" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formContrasena" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="tituloContrasena">Cambiar contraseña</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" data-error-general></div>
+          <div class="mb-3"><label class="form-label" for="cActual">Contraseña actual</label>
+            <input class="form-control" id="cActual" name="actual" type="password" autocomplete="current-password" required>
+            <div class="invalid-feedback" data-campo="actual"></div></div>
+          <div class="mb-1"><label class="form-label" for="cNueva">Nueva contraseña</label>
+            <input class="form-control" id="cNueva" name="nueva" type="password" autocomplete="new-password" required>
+            <div class="form-text">Al guardarla, tendrá que ingresar de nuevo.</div>
+            <div class="invalid-feedback" data-campo="nueva"></div></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast text-bg-dark" id="aviso" role="status" aria-live="polite"><div class="toast-body"></div></div>
+  </div>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar | Gestión de fincas</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link href="vendor/fuente/400.css" rel="stylesheet">
+  <link href="vendor/fuente/600.css" rel="stylesheet">
+  <link href="vendor/fuente/700.css" rel="stylesheet">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="ingreso">
+    <section class="surcos" aria-hidden="true">
+      <img class="logo" src="img/logo.svg" alt="" width="56" height="56">
+      <h1>Gestión de fincas</h1>
+      <p>Personal, labores y pagos de la finca, registrados en un solo lugar.</p>
+      <small class="pie">Acceso solo para el personal autorizado de la finca.</small>
+    </section>
+    <section class="ingreso-form">
+      <form id="formIngreso" novalidate>
+        <h2>Hola de nuevo</h2>
+        <p class="ayuda">Ingrese con el correo y la contraseña que le dio el administrador.</p>
+        <div class="alert alert-danger d-none" id="errorIngreso" role="alert"></div>
+        <div class="mb-3">
+          <label class="form-label" for="correo">Correo</label>
+          <input class="form-control" id="correo" name="correo" type="email" autocomplete="username" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="contrasena">Contraseña</label>
+          <div class="clave">
+            <input class="form-control" id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+            <button class="ver-clave" type="button" id="verClave" aria-label="Mostrar contraseña" aria-pressed="false"></button>
+          </div>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+      </form>
+    </section>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/ingreso.js"></script>
+</body>
+</html>

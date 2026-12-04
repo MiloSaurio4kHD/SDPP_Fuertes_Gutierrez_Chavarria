@@ -1,0 +1,337 @@
+const $ = (id) => document.getElementById(id);
+const estado = { usuario: null, pagina: 1, paginas: 1, editandoId: null, bajaId: null, roles: [] };
+const modal = (id) => bootstrap.Modal.getOrCreateInstance($(id));
+const puede = (permiso) => estado.usuario?.permisos.includes(permiso);
+const hoyISO = () => new Date().toLocaleDateString('en-CA');
+// 'YYYY-MM-DD' -> 'DD/MM/AAAA' para mostrar.
+const fmtFecha = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+
+// Celda principal: iniciales, nombre y un dato secundario. El color depende del id.
+function persona(id, iniciales, nombre, detalle) {
+  const letras = iniciales.map((p) => String(p || '').trim().charAt(0)).join('').toUpperCase();
+  return `<div class="persona"><span class="avatar tono-${id % 4}" aria-hidden="true">${esc(letras)}</span>
+    <div><strong>${nombre}</strong><small>${detalle}</small></div></div>`;
+}
+
+function avisar(texto) {
+  $('aviso').querySelector('.toast-body').textContent = texto;
+  bootstrap.Toast.getOrCreateInstance($('aviso')).show();
+}
+
+// Muestra los errores por campo que devuelve la API debajo de cada entrada.
+function mostrarErrores(form, err) {
+  limpiarErrores(form);
+  const general = form.querySelector('[data-error-general]');
+  if (err.campos) {
+    for (const [campo, mensaje] of Object.entries(err.campos)) {
+      const entrada = form.elements[campo];
+      const nota = form.querySelector(`[data-campo="${campo}"]`);
+      if (entrada) entrada.classList.add('is-invalid');
+      if (nota) nota.textContent = mensaje;
+    }
+    form.querySelector('.is-invalid')?.focus();
+  } else if (general) {
+    general.textContent = err.message;
+    general.classList.remove('d-none');
+  } else {
+    avisar(err.message);
+  }
+}
+
+function limpiarErrores(form) {
+  form.querySelectorAll('.is-invalid').forEach((e) => e.classList.remove('is-invalid'));
+  form.querySelector('[data-error-general]')?.classList.add('d-none');
+}
+
+function datosDe(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+// ---------- Navegación ----------
+function mostrarVista() {
+  let vista = location.hash.slice(1) || 'resumen';
+  if (!['resumen', 'trabajadores', 'usuarios'].includes(vista)) vista = 'resumen';
+  if (vista === 'usuarios' && !puede('usuarios.gestionar')) vista = 'resumen';
+  document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== `vista-${vista}`; });
+  document.querySelectorAll('nav a').forEach((a) => {
+    if (a.dataset.vista === vista) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  if (vista === 'usuarios') cargarUsuarios();
+  else if (vista === 'resumen') cargarResumen();
+  else cargarTrabajadores();
+}
+
+// ---------- Resumen ----------
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+// Barras agrupadas en SVG: una sola escala, valores visibles solo donde hay movimiento.
+function graficoMeses(meses) {
+  const ancho = 720, alto = 220, abajo = 28, arriba = 18;
+  const tope = Math.max(1, ...meses.flatMap((m) => [m.altas, m.bajas]));
+  const paso = ancho / meses.length, barra = Math.min(18, paso / 3);
+  const y = (v) => alto - abajo - (v / tope) * (alto - abajo - arriba);
+  const barras = meses.map((m, i) => {
+    const [anio, mes] = m.mes.split('-');
+    const etiqueta = `${MESES[mes - 1]} ${anio}`;
+    const x = i * paso + paso / 2;
+    const una = (v, dx, clase, nombre) => (v === 0 ? '' : `
+      <rect class="${clase}" x="${x + dx}" y="${y(v)}" width="${barra}" height="${alto - abajo - y(v)}" rx="3"></rect>
+      <text class="valor" x="${x + dx + barra / 2}" y="${y(v) - 5}">${v}</text>`);
+    return `<g><title>${etiqueta}: ${m.altas} altas, ${m.bajas} bajas</title>
+      <rect class="zona" x="${i * paso}" y="0" width="${paso}" height="${alto - abajo}"></rect>
+      ${una(m.altas, -barra - 1, 'altas')}${una(m.bajas, 1, 'bajas')}
+      <text class="mes" x="${x}" y="${alto - 8}">${MESES[mes - 1]}</text></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Altas y bajas por mes">
+    <line class="base" x1="0" x2="${ancho}" y1="${alto - abajo}" y2="${alto - abajo}"></line>${barras}</svg>
+    <table class="visually-hidden"><caption>Altas y bajas por mes</caption>
+      <tr><th>Mes</th><th>Altas</th><th>Bajas</th></tr>
+      ${meses.map((m) => `<tr><td>${m.mes}</td><td>${m.altas}</td><td>${m.bajas}</td></tr>`).join('')}</table>`;
+}
+
+async function cargarResumen() {
+  $('fechaHoy').textContent = new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  try {
+    const r = await api.get('/resumen');
+    $('rActivos').textContent = r.activos;
+    $('rInactivos').textContent = r.inactivos;
+    const total = r.ahorros + r.corriente || 1;
+    $('rCuentas').innerHTML = `
+      <div class="barra-reparto" aria-hidden="true"><span class="altas" style="flex:${r.ahorros}"></span><span class="bajas" style="flex:${r.corriente}"></span></div>
+      <dl><div><dt class="serie-altas">Ahorros</dt><dd>${r.ahorros} <small>${Math.round((r.ahorros / total) * 100)}%</small></dd></div>
+      <div><dt class="serie-bajas">Corriente</dt><dd>${r.corriente} <small>${Math.round((r.corriente / total) * 100)}%</small></dd></div></dl>`;
+    $('rGrafico').innerHTML = graficoMeses(r.meses);
+    $('rRecientes').innerHTML = r.recientes.length
+      ? r.recientes.map((t) => `<li>${persona(t.id, [t.nombres, t.apellidos], `${esc(t.apellidos)} ${esc(t.nombres)}`, `Ingresó el <span class="cifra">${esc(fmtFecha(t.fecha_ingreso))}</span>`)}</li>`).join('')
+      : '<li><div class="vacio-ilustrado"><img src="img/vacio.webp" alt="" width="144" height="144">Aún no hay trabajadores registrados.</div></li>';
+  } catch (err) {
+    avisar(err.message);
+  }
+}
+
+// ---------- Trabajadores ----------
+async function cargarTrabajadores() {
+  const f = $('filtrosTrabajadores');
+  const q = new URLSearchParams({ texto: f.texto.value, estado: f.estado.value, pagina: estado.pagina });
+  const tbody = $('filasTrabajadores');
+  try {
+    // Los otros estados solo aportan su total para los chips.
+    const otros = ['activos', 'inactivos', 'todos'].filter((e) => e !== f.estado.value);
+    const [r, ...totales] = await Promise.all([api.get(`/trabajadores?${q}`),
+      ...otros.map((e) => api.get(`/trabajadores?${new URLSearchParams({ texto: f.texto.value, estado: e, pagina: 1 })}`))]);
+    f.querySelector(`[data-cuenta="${f.estado.value}"]`).textContent = r.total;
+    otros.forEach((e, i) => { f.querySelector(`[data-cuenta="${e}"]`).textContent = totales[i].total; });
+    estado.paginas = r.paginas;
+    $('resumenTrabajadores').textContent = `${r.total} ${r.total === 1 ? 'trabajador' : 'trabajadores'} · página ${r.pagina} de ${r.paginas}`;
+    $('pagAnterior').disabled = r.pagina <= 1;
+    $('pagSiguiente').disabled = r.pagina >= r.paginas;
+    if (r.trabajadores.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="vacio"><div class="vacio-ilustrado"><img src="img/vacio.webp" alt="" width="144" height="144">${f.texto.value
+        ? 'Ningún trabajador coincide con la búsqueda.'
+        : 'Aún no hay trabajadores aquí. Registre el primero con el botón de arriba.'}</div></td></tr>`;
+      return;
+    }
+    const gestiona = puede('trabajadores.gestionar');
+    tbody.innerHTML = r.trabajadores.map((t) => `
+      <tr class="${t.activo ? '' : 'inactivo'}">
+        <td class="principal">${persona(t.id, [t.nombres, t.apellidos], `${esc(t.apellidos)} ${esc(t.nombres)}`, `<span class="cifra">C.I. ${esc(t.cedula)}</span>`)}</td>
+        <td class="cifra" data-col="Celular">${esc(t.celular || '—')}</td>
+        <td data-col="Cuenta"><span class="cifra">${esc(t.numero_cuenta)}</span><br><small class="text-body-secondary">${t.tipo_cuenta === 'AHORROS' ? 'Ahorros' : 'Corriente'}</small></td>
+        <td class="cifra" data-col="Ingreso">${esc(fmtFecha(t.fecha_ingreso))}</td>
+        <td data-col="Estado"><span class="estado ${t.activo ? 'activo' : 'inactivo'}">${t.activo ? 'Activo' : `De baja ${esc(fmtFecha(t.fecha_salida))}`}</span></td>
+        <td class="acciones text-end text-nowrap">${gestiona ? `
+          <button class="btn btn-icono ico ico-editar" data-editar="${t.id}" aria-label="Editar a ${esc(t.nombres)} ${esc(t.apellidos)}" title="Editar"></button>
+          ${t.activo ? `<button class="btn btn-icono peligro ico ico-baja" data-baja="${t.id}" data-nombre="${esc(t.nombres)} ${esc(t.apellidos)}" aria-label="Dar de baja a ${esc(t.nombres)} ${esc(t.apellidos)}" title="Dar de baja"></button>` : ''}` : ''}
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="vacio">${esc(err.message)}</td></tr>`;
+  }
+}
+
+async function abrirTrabajador(id) {
+  const form = $('formTrabajador');
+  form.reset();
+  limpiarErrores(form);
+  estado.editandoId = id;
+  $('tituloTrabajador').textContent = id ? 'Editar trabajador' : 'Registrar trabajador';
+  form.fechaIngreso.max = hoyISO();
+  if (id) {
+    try {
+      const t = await api.get(`/trabajadores/${id}`);
+      form.cedula.value = t.cedula;
+      form.nombres.value = t.nombres;
+      form.apellidos.value = t.apellidos;
+      form.fechaNacimiento.value = t.fecha_nacimiento;
+      form.celular.value = t.celular || '';
+      form.correo.value = t.correo || '';
+      form.tipoCuenta.value = t.tipo_cuenta;
+      form.numeroCuenta.value = t.numero_cuenta;
+      form.fechaIngreso.value = t.fecha_ingreso;
+    } catch (err) {
+      return avisar(err.message);
+    }
+  }
+  modal('modalTrabajador').show();
+}
+
+$('formTrabajador').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const boton = form.querySelector('[type=submit]');
+  boton.disabled = true;
+  try {
+    if (estado.editandoId) await api.put(`/trabajadores/${estado.editandoId}`, datosDe(form));
+    else await api.post('/trabajadores', datosDe(form));
+    modal('modalTrabajador').hide();
+    avisar(estado.editandoId ? 'Cambios guardados.' : 'Trabajador registrado.');
+    cargarTrabajadores();
+  } catch (err) {
+    mostrarErrores(form, err);
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+$('formBaja').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    await api.patch(`/trabajadores/${estado.bajaId}/baja`, datosDe(form));
+    modal('modalBaja').hide();
+    avisar('Trabajador dado de baja.');
+    cargarTrabajadores();
+  } catch (err) {
+    mostrarErrores(form, err);
+  }
+});
+
+$('filasTrabajadores').addEventListener('click', (e) => {
+  const editar = e.target.closest('[data-editar]');
+  const baja = e.target.closest('[data-baja]');
+  if (editar) abrirTrabajador(Number(editar.dataset.editar));
+  if (baja) {
+    estado.bajaId = Number(baja.dataset.baja);
+    const form = $('formBaja');
+    form.reset();
+    limpiarErrores(form);
+    form.fechaSalida.value = hoyISO();
+    form.fechaSalida.max = hoyISO();
+    $('textoBaja').textContent = `${baja.dataset.nombre} dejará de aparecer entre los trabajadores activos. Sus datos se conservan.`;
+    modal('modalBaja').show();
+  }
+});
+
+let espera;
+$('filtrosTrabajadores').addEventListener('input', () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => { estado.pagina = 1; cargarTrabajadores(); }, 300);
+});
+$('filtrosTrabajadores').addEventListener('submit', (e) => e.preventDefault());
+$('pagAnterior').addEventListener('click', () => { estado.pagina -= 1; cargarTrabajadores(); });
+$('pagSiguiente').addEventListener('click', () => { estado.pagina += 1; cargarTrabajadores(); });
+$('btnNuevoTrabajador').addEventListener('click', () => abrirTrabajador(null));
+
+// ---------- Usuarios ----------
+async function cargarUsuarios() {
+  const tbody = $('filasUsuarios');
+  try {
+    const [usuarios, roles] = await Promise.all([api.get('/usuarios'), api.get('/roles')]);
+    estado.roles = roles;
+    const opciones = (rolActual) => roles.map((r) =>
+      `<option value="${r.id}" ${r.nombre === rolActual ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
+    tbody.innerHTML = usuarios.map((u) => `
+      <tr class="${u.activo ? '' : 'inactivo'}">
+        <td class="principal">${persona(u.id, String(u.nombres).split(' '), `${esc(u.nombres)}${u.id === estado.usuario.id ? ' (usted)' : ''}`, esc(u.correo))}</td>
+        <td data-col="Rol"><select class="form-select form-select-sm rol tono-rol-${roles.findIndex((r) => r.nombre === u.rol) % 4}" data-rol="${u.id}" aria-label="Rol de ${esc(u.nombres)}">${opciones(u.rol)}</select></td>
+        <td data-col="Estado"><span class="estado ${u.activo ? 'activo' : 'inactivo'}">${u.activo ? 'Activo' : 'Desactivado'}</span></td>
+        <td class="acciones text-end">${u.id === estado.usuario.id ? '' : `<button class="btn btn-icono ico ${u.activo ? 'peligro ico-baja' : 'ico-activar'}" data-estado="${u.id}" data-activo="${!u.activo}" aria-label="${u.activo ? 'Desactivar' : 'Activar'} a ${esc(u.nombres)}" title="${u.activo ? 'Desactivar' : 'Activar'}"></button>`}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" class="vacio">${esc(err.message)}</td></tr>`;
+  }
+}
+
+$('filasUsuarios').addEventListener('change', async (e) => {
+  const sel = e.target.closest('[data-rol]');
+  if (!sel) return;
+  try {
+    await api.patch(`/usuarios/${sel.dataset.rol}/rol`, { rolId: Number(sel.value) });
+    avisar('Rol actualizado.');
+  } catch (err) {
+    avisar(err.message);
+  }
+  cargarUsuarios();
+});
+
+$('filasUsuarios').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-estado]');
+  if (!b) return;
+  const activo = b.dataset.activo === 'true';
+  try {
+    await api.patch(`/usuarios/${b.dataset.estado}/estado`, { activo });
+    avisar(activo ? 'Usuario activado.' : 'Usuario desactivado.');
+  } catch (err) {
+    avisar(err.message);
+  }
+  cargarUsuarios();
+});
+
+$('btnNuevoUsuario').addEventListener('click', () => {
+  const form = $('formUsuario');
+  form.reset();
+  limpiarErrores(form);
+  form.rolId.innerHTML = estado.roles.map((r) => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('');
+  modal('modalUsuario').show();
+});
+
+$('formUsuario').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    await api.post('/usuarios', datosDe(form));
+    modal('modalUsuario').hide();
+    avisar('Usuario creado.');
+    cargarUsuarios();
+  } catch (err) {
+    mostrarErrores(form, err);
+  }
+});
+
+// ---------- Cuenta ----------
+$('btnContrasena').addEventListener('click', () => {
+  const form = $('formContrasena');
+  form.reset();
+  limpiarErrores(form);
+  modal('modalContrasena').show();
+});
+
+$('formContrasena').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api.post('/auth/contrasena', datosDe(e.target));
+    location.replace('index.html');
+  } catch (err) {
+    mostrarErrores(e.target, err);
+  }
+});
+
+$('btnSalir').addEventListener('click', async () => {
+  await api.post('/auth/logout').catch(() => {});
+  location.replace('index.html');
+});
+
+// ---------- Inicio ----------
+(async function iniciar() {
+  try {
+    estado.usuario = (await api.get('/auth/yo')).usuario;
+  } catch {
+    return location.replace('index.html');
+  }
+  $('nombreUsuario').textContent = estado.usuario.nombres;
+  $('rolUsuario').textContent = estado.usuario.rol;
+  document.querySelectorAll('[data-permiso]').forEach((el) => { el.hidden = !puede(el.dataset.permiso); });
+  window.addEventListener('hashchange', mostrarVista);
+  mostrarVista();
+})();
