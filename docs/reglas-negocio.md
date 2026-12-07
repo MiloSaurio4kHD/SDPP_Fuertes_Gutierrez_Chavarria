@@ -62,4 +62,12 @@ si una regla cambia, se cambia ahí y no en el código.
 | RN-20 | Fotos y logo: PNG, JPG o WEBP, máximo 1 MB, y el contenido real debe coincidir con el tipo declarado. | `validaciones/apariencia.js` · `leerImagen` | — |
 | RN-21 | Cada usuario tiene sus propios colores (principal, secundario, acento, fondo, en `#rrggbb`). El texto sobre cada color se elige automáticamente, blanco o negro, según el contraste. | `validarTema`; contraste en `public/js/app/personalizacion.js` | — |
 
+| RN-24 | Cada usuario elige modo claro u oscuro y se guarda en su cuenta (lo ve igual en cualquier equipo). Si nunca eligió, sigue al sistema operativo. El modo oscuro se calcula a partir de los colores del usuario. | `validarModo`, `usuariosService.cambiarModo` · `CHECK (modo IN ('claro','oscuro'))` | — |
+
+## Formato de números
+
+| ID | Regla | Código | Prueba |
+|---|---|---|---|
+| RN-25 | La interfaz muestra y recibe los números con el formato de Ecuador (NTE INEN 48): coma decimal y miles separados con espacio (`1 234,56`), porcentajes con espacio antes del signo (`15 %`). Al escribir, el punto se convierte en coma. La API usa siempre números JSON. | `public/js/app/comun.js` · `formatearNumero`, `leerNumero`, `data-solo="decimal"` | — |
+
 Las reglas sin prueba en la columna «Prueba» no están cubiertas por las 20 unidades actuales.

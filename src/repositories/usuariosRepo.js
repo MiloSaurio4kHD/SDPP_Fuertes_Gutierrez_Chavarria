@@ -67,6 +67,13 @@ function crearUsuariosRepo(query) {
       const r = await query('SELECT tema FROM usuarios WHERE id = $1', [id]);
       return r.rows[0]?.tema ?? null;
     },
+    async actualizarModo(id, modo) {
+      await query('UPDATE usuarios SET modo = $2 WHERE id = $1', [id, modo]);
+    },
+    async obtenerModo(id) {
+      const r = await query('SELECT modo FROM usuarios WHERE id = $1', [id]);
+      return r.rows[0]?.modo ?? null;
+    },
     async contarActivosConPermiso(fincaId, permiso) {
       const r = await query(
         `SELECT COUNT(*)::int AS total FROM usuarios u JOIN roles r ON r.id = u.rol_id

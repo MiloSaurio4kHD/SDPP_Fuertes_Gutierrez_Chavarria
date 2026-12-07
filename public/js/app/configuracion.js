@@ -13,7 +13,8 @@ async function cargarConfiguracion() {
   limpiarErrores(form);
   try {
     const e = await api.get('/configuracion');
-    for (const campo of ['nombre', 'ruc', 'telefono', 'correo', 'direccion', 'iva']) form.elements[campo].value = e[campo] ?? '';
+    for (const campo of ['nombre', 'ruc', 'telefono', 'correo', 'direccion']) form.elements[campo].value = e[campo] ?? '';
+    form.elements.iva.value = numeroParaCampo(e.iva);
     recordarEstado(form);
     pintarEmpresa(e);
   } catch (err) {
@@ -25,7 +26,8 @@ $('formEmpresa').addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
   try {
-    await api.put('/configuracion', datosDe(form));
+    const datos = datosDe(form);
+    await api.put('/configuracion', { ...datos, iva: leerNumero(datos.iva) });
     marcarGuardado(form);
     limpiarErrores(form);
     avisar('Configuración guardada.');

@@ -67,6 +67,8 @@ ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto BYTEA;
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_tipo VARCHAR(20);
 -- Colores elegidos por cada usuario; NULL usa el tema por defecto.
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS tema JSONB;
+-- Modo claro u oscuro de cada usuario; NULL sigue la preferencia del sistema operativo.
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS modo VARCHAR(6) CHECK (modo IN ('claro', 'oscuro'));
 
 CREATE INDEX IF NOT EXISTS idx_trabajadores_finca ON trabajadores (finca_id, activo);
 CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones (usuario_id);

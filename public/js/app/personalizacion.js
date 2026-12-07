@@ -24,33 +24,102 @@ function contraste(a, b) {
 // Blanco o negro: el que más contraste tenga sobre el color dado.
 const textoSobre = (hex) => (contraste(hex, '#ffffff') >= contraste(hex, TINTA) ? '#ffffff' : TINTA);
 
-function variablesTema(t) {
-  const sobre = textoSobre(t.principal);
+// Mezcla dos colores #rrggbb; peso es la proporción del segundo (0 a 1).
+function mezclar(a, b, peso) {
+  const canal = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+  return '#' + [1, 3, 5].map((i) => Math.round(canal(a, i) * (1 - peso) + canal(b, i) * peso)
+    .toString(16).padStart(2, '0')).join('');
+}
+
+// El color tal cual si se lee como texto sobre el fondo (4.5:1); si no, se acerca a la tinta hasta que se lea.
+function legible(color, fondo, tinta) {
+  for (let peso = 0; peso <= 1; peso += 0.1) {
+    const c = mezclar(color, tinta, peso);
+    if (contraste(c, fondo) >= 4.5) return c;
+  }
+  return tinta;
+}
+
+// Neutros de cada modo. En oscuro, fondo y superficies llevan un toque del color de fondo elegido.
+const NEUTROS = {
+  claro: { tinta: TINTA, tintaSuave: '#52605a', linea: '#cfdcd3', lineaCampo: '#7d9185', alerta: '#b3261e', tierra: '#8a5a3b' },
+  oscuro: { tinta: '#e3eae6', tintaSuave: '#a5b2ab', linea: '#33403a', lineaCampo: '#62726a', alerta: '#ff8a80', tierra: '#d9a27c' },
+};
+
+// Variables CSS de un tema. En modo oscuro cada color se convierte a su versión oscura.
+function variablesTema(t, oscuro = false) {
+  const n = NEUTROS[oscuro ? 'oscuro' : 'claro'];
+  const principal = oscuro ? mezclar(t.principal, '#000000', 0.45) : t.principal;
+  const fondo = oscuro ? mezclar('#0e1311', t.fondo, 0.06) : t.fondo;
+  const superficie = oscuro ? mezclar('#19201d', t.fondo, 0.06) : '#ffffff';
+  const sobre = textoSobre(principal);
   const rgb = [1, 3, 5].map((i) => parseInt(t.secundario.slice(i, i + 2), 16)).join(', ');
   return {
-    '--color-principal': t.principal,
+    '--color-principal': principal,
     '--color-secundario': t.secundario,
     '--color-acento': t.acento,
-    '--color-fondo': t.fondo,
-    '--color-secundario-claro': `color-mix(in srgb, ${t.secundario} 17%, #fff)`,
+    '--color-fondo': fondo,
+    '--superficie': superficie,
+    '--color-secundario-claro': `color-mix(in srgb, ${t.secundario} 17%, ${superficie})`,
     '--bs-primary-rgb': rgb,
-    // Como texto sobre blanco: el color si se lee (4.5:1), si no, la tinta oscura.
-    '--tinta-principal': contraste(t.principal, '#ffffff') >= 4.5 ? t.principal : TINTA,
-    '--tinta-secundaria': contraste(t.secundario, '#ffffff') >= 4.5 ? t.secundario : TINTA,
+    '--tinta': n.tinta,
+    '--tinta-suave': n.tintaSuave,
+    '--linea': n.linea,
+    '--linea-campo': n.lineaCampo,
+    '--alerta': n.alerta,
+    '--tierra': n.tierra,
+    '--tinta-principal': legible(t.principal, superficie, n.tinta),
+    '--tinta-secundaria': legible(t.secundario, superficie, n.tinta),
     '--texto-sobre-principal': sobre,
-    '--texto-sobre-principal-suave': `color-mix(in srgb, ${sobre} 85%, ${t.principal})`,
+    '--texto-sobre-principal-suave': `color-mix(in srgb, ${sobre} 85%, ${principal})`,
     '--texto-sobre-secundario': textoSobre(t.secundario),
     '--texto-sobre-acento': textoSobre(t.acento),
-    '--mezcla-imagen': mismoTema(t, TEMAS.verde) ? 'normal' : 'luminosity',
+    '--mezcla-imagen': !oscuro && mismoTema(t, TEMAS.verde) ? 'normal' : 'luminosity',
   };
+}
+
+// Modo claro u oscuro guardado en la cuenta (estado.modo). Si el usuario nunca eligió, sigue al sistema.
+function modoOscuro() {
+  return estado.modo ? estado.modo === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+// Copia local del modo: solo sirve para pintar sin parpadeo antes de que responda el servidor (<head> de app.html).
+function recordarModo(modo) {
+  estado.modo = modo;
+  if (modo) localStorage.setItem('modo', modo);
+  else localStorage.removeItem('modo');
+}
+
+function pintarBotonModo() {
+  const oscuro = modoOscuro();
+  const boton = $('btnModo');
+  boton.setAttribute('aria-pressed', String(oscuro));
+  boton.title = oscuro ? 'Usar modo claro' : 'Usar modo oscuro';
 }
 
 // Aplica el tema a toda la página y lo recuerda para la próxima carga (ver <head> de app.html).
 function aplicarTema(t) {
-  const vars = variablesTema(t || TEMAS.verde);
+  const oscuro = modoOscuro();
+  const vars = variablesTema(t || TEMAS.verde, oscuro);
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+  document.documentElement.dataset.bsTheme = oscuro ? 'dark' : 'light';
   localStorage.setItem('tema-colores', JSON.stringify(vars));
+  pintarBotonModo();
 }
+
+// En Personalización se cambia el modo sobre la vista previa sin tocar el formulario.
+$('btnModo').addEventListener('click', async () => {
+  const anterior = estado.modo;
+  recordarModo(modoOscuro() ? 'claro' : 'oscuro');
+  aplicarTema(estado.vista === 'personalizacion' ? temaDelFormulario() : estado.tema);
+  try {
+    await api.put('/perfil/modo', { modo: estado.modo });
+  } catch (err) {
+    recordarModo(anterior);
+    aplicarTema(estado.vista === 'personalizacion' ? temaDelFormulario() : estado.tema);
+    avisar(err.message);
+  }
+});
 
 function temaDelFormulario() {
   const f = $('formTema');

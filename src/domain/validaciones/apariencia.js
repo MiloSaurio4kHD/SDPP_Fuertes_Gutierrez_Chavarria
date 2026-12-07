@@ -16,6 +16,12 @@ function validarTema(tema) {
   return ok();
 }
 
+// RN-24. Modo de la interfaz: claro, oscuro o null (seguir al sistema operativo).
+function validarModo(modo) {
+  if (modo === null || R.MODOS.includes(modo)) return ok();
+  return error(`El modo debe ser ${R.MODOS.join(' u ')}.`);
+}
+
 // Firmas de archivo: el tipo declarado debe coincidir con el contenido real.
 const FIRMAS = {
   'image/png': (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
@@ -34,4 +40,4 @@ function leerImagen(dataUrl) {
   return { ...ok(), tipo: m[1], datos };
 }
 
-module.exports = { validarTema, leerImagen };
+module.exports = { validarTema, validarModo, leerImagen };

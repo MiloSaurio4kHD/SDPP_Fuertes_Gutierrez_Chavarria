@@ -254,6 +254,9 @@ Después de cambiar el código, se vuelve a ejecutar `npm test`: esa es la prueb
 
 ## 10. Trabajo en equipo con Git
 
+Las reglas de trabajo (arquitectura, nombres, reglas de negocio, pruebas y definición de terminado) están en
+[`AGENTS.md`](AGENTS.md). Son obligatorias para todo el equipo y para cualquier asistente de IA.
+
 Antes de empezar a trabajar:
 
 ```

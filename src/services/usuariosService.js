@@ -1,7 +1,7 @@
 const R = require('../config/reglas');
 const { ErrorNegocio } = require('../utils/errores');
 const { hashContrasena, tienePermiso } = require('../domain/seguridad');
-const { validarDatosUsuario, leerImagen, validarTema } = require('../domain/validaciones');
+const { validarDatosUsuario, leerImagen, validarTema, validarModo } = require('../domain/validaciones');
 const { normalizarNombre } = require('../domain/utilidades');
 const { exigirPermiso } = require('./permisos');
 
@@ -84,6 +84,17 @@ function crearUsuariosService({ usuariosRepo }) {
 
     async obtenerTema(actor) {
       return usuariosRepo.obtenerTema(actor.id);
+    },
+
+    // Cada usuario elige su modo claro u oscuro; null vuelve a seguir al sistema operativo.
+    async cambiarModo(actor, modo) {
+      const v = validarModo(modo);
+      if (!v.valido) throw new ErrorNegocio(v.mensaje, 400);
+      await usuariosRepo.actualizarModo(actor.id, modo);
+    },
+
+    async obtenerModo(actor) {
+      return usuariosRepo.obtenerModo(actor.id);
     },
 
     async obtenerFoto(actor, id) {

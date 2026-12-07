@@ -6,7 +6,9 @@
   }
   pintarCuenta();
   api.get('/configuracion').then(pintarEmpresa).catch(() => {});
-  estado.tema = (await api.get('/perfil/tema').catch(() => ({}))).tema || null;
+  const [tema, modo] = await Promise.all([api.get('/perfil/tema'), api.get('/perfil/modo')].map((p) => p.catch(() => ({}))));
+  estado.tema = tema.tema || null;
+  recordarModo(modo.modo || null);
   document.querySelectorAll('[data-permiso]').forEach((el) => { el.hidden = !puede(el.dataset.permiso); });
   window.addEventListener('hashchange', alCambiarDireccion);
   mostrarVista();

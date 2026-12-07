@@ -46,5 +46,6 @@ $('btnSalir').addEventListener('click', async () => {
   if (!(await confirmarSalida(formularioDeVista(estado.vista)))) return;
   await api.post('/auth/logout').catch(() => {});
   localStorage.removeItem('tema-colores');
+  localStorage.removeItem('modo');
   location.replace('index.html');
 });

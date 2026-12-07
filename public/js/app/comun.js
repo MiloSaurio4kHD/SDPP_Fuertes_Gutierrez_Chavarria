@@ -84,3 +84,55 @@ function limpiarErrores(form) {
 function datosDe(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
+
+// ---------- Números (formato de Ecuador, NTE INEN 48) ----------
+// Una sola convención en toda la interfaz: coma decimal y miles separados con espacio (1 234,56).
+// La API siempre recibe y envía números JSON (con punto); la conversión ocurre solo en estas funciones.
+const SEPARADOR_MILES = ' '; // espacio que no se parte al final de una línea
+
+// Número para mostrar: formatearNumero(1234.5) -> '1 234,5'.
+function formatearNumero(numero, decimales = 2) {
+  return new Intl.NumberFormat('es-EC', { maximumFractionDigits: decimales })
+    .formatToParts(numero)
+    .map((p) => (p.type === 'group' ? SEPARADOR_MILES : p.value))
+    .join('');
+}
+
+// Proporción como porcentaje entero, con espacio antes del signo: porcentaje(0.5) -> '50 %'.
+const porcentaje = (proporcion) => `${formatearNumero(Math.round(proporcion * 100), 0)} %`;
+
+// Número para un campo editable: sin separador de miles, para que se pueda corregir sin estorbos.
+const numeroParaCampo = (numero, decimales = 2) =>
+  (numero === null || numero === undefined || numero === '' ? '' : formatearNumero(Number(numero), decimales).replaceAll(SEPARADOR_MILES, ''));
+
+// Texto de un campo -> número para la API. '15,5' -> 15.5; vacío -> null; algo inválido -> el texto tal cual,
+// para que el servidor responda con su mensaje de error.
+function leerNumero(texto) {
+  const limpio = String(texto ?? '').trim().replaceAll(SEPARADOR_MILES, '').replaceAll(' ', '');
+  if (limpio === '') return null;
+  const numero = Number(limpio.replace(',', '.'));
+  return /^\d+(,\d+)?$/.test(limpio) && Number.isFinite(numero) ? numero : texto;
+}
+
+// Campos restringidos: data-solo quita al instante lo que no corresponde (al escribir o al pegar).
+// "decimal" convierte el punto en coma y deja una sola coma con data-decimales cifras (2 por defecto).
+// El servidor vuelve a validar igual.
+const LIMPIEZA = {
+  digitos: (v) => v.replace(/\D/g, ''),
+  letras: (v) => v.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]/g, ''),
+  decimal: (v, campo) => {
+    const [entero, ...resto] = v.replace(/\./g, ',').replace(/[^\d,]/g, '').split(',');
+    const decimales = Number(campo.dataset.decimales ?? 2);
+    return resto.length ? `${entero},${resto.join('').slice(0, decimales)}` : entero;
+  },
+};
+document.addEventListener('input', (e) => {
+  const campo = e.target;
+  const limpiar = LIMPIEZA[campo.dataset?.solo];
+  if (!limpiar) return;
+  const limpio = limpiar(campo.value, campo);
+  if (limpio === campo.value) return;
+  const cursor = Math.max(0, campo.selectionStart - (campo.value.length - limpio.length));
+  campo.value = limpio;
+  campo.setSelectionRange(cursor, cursor);
+});

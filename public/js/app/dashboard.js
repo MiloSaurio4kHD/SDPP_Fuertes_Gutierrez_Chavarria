@@ -29,13 +29,13 @@ async function cargarDashboard() {
   $('fechaHoy').textContent = new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   try {
     const r = await api.get('/resumen');
-    $('rActivos').textContent = r.activos;
-    $('rInactivos').textContent = r.inactivos;
+    $('rActivos').textContent = formatearNumero(r.activos);
+    $('rInactivos').textContent = formatearNumero(r.inactivos);
     const total = r.ahorros + r.corriente || 1;
     $('rCuentas').innerHTML = `
       <div class="barra-reparto" aria-hidden="true"><span class="altas" style="flex:${r.ahorros}"></span><span class="bajas" style="flex:${r.corriente}"></span></div>
-      <dl><div><dt class="serie-altas">Ahorros</dt><dd>${r.ahorros} <small>${Math.round((r.ahorros / total) * 100)}%</small></dd></div>
-      <div><dt class="serie-bajas">Corriente</dt><dd>${r.corriente} <small>${Math.round((r.corriente / total) * 100)}%</small></dd></div></dl>`;
+      <dl><div><dt class="serie-altas">Ahorros</dt><dd>${formatearNumero(r.ahorros)} <small>${porcentaje(r.ahorros / total)}</small></dd></div>
+      <div><dt class="serie-bajas">Corriente</dt><dd>${formatearNumero(r.corriente)} <small>${porcentaje(r.corriente / total)}</small></dd></div></dl>`;
     $('rGrafico').innerHTML = graficoMeses(r.meses);
     $('rRecientes').innerHTML = r.recientes.length
       ? r.recientes.map((t) => `<li>${persona(t.id, [t.nombres, t.apellidos], `${esc(t.apellidos)} ${esc(t.nombres)}`, `Ingresó el <span class="cifra">${esc(fmtFecha(t.fecha_ingreso))}</span>`)}</li>`).join('')

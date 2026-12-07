@@ -42,6 +42,9 @@ module.exports = Object.freeze({
   IMAGEN_TIPOS: ['image/png', 'image/jpeg', 'image/webp'],
   IMAGEN_MAX_BYTES: 1024 * 1024,
 
+  // Modo de color de la interfaz, elegido por cada usuario.
+  MODOS: ['claro', 'oscuro'],
+
   PAGINA_TAMANO_DEFECTO: 10,
   PAGINA_TAMANO_MAX: 50,
 

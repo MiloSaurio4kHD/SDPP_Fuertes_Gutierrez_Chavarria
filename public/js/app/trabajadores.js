@@ -7,10 +7,10 @@ async function cargarTrabajadores() {
     const otros = ['activos', 'inactivos', 'todos'].filter((e) => e !== f.estado.value);
     const [r, ...totales] = await Promise.all([api.get(`/trabajadores?${q}`),
       ...otros.map((e) => api.get(`/trabajadores?${new URLSearchParams({ texto: f.texto.value, estado: e, pagina: 1 })}`))]);
-    f.querySelector(`[data-cuenta="${f.estado.value}"]`).textContent = r.total;
-    otros.forEach((e, i) => { f.querySelector(`[data-cuenta="${e}"]`).textContent = totales[i].total; });
+    f.querySelector(`[data-cuenta="${f.estado.value}"]`).textContent = formatearNumero(r.total);
+    otros.forEach((e, i) => { f.querySelector(`[data-cuenta="${e}"]`).textContent = formatearNumero(totales[i].total); });
     estado.paginas = r.paginas;
-    $('resumenTrabajadores').textContent = `${r.total} ${r.total === 1 ? 'trabajador' : 'trabajadores'} · página ${r.pagina} de ${r.paginas}`;
+    $('resumenTrabajadores').textContent = `${formatearNumero(r.total)} ${r.total === 1 ? 'trabajador' : 'trabajadores'} · página ${r.pagina} de ${r.paginas}`;
     $('pagAnterior').disabled = r.pagina <= 1;
     $('pagSiguiente').disabled = r.pagina >= r.paginas;
     if (r.trabajadores.length === 0) {

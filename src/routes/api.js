@@ -68,6 +68,13 @@ function crearRutasApi({ authService, usuariosService, trabajadoresService, empr
     await usuariosService.cambiarTema(req.usuario, req.body?.tema ?? null);
     res.status(204).end();
   });
+  api.get('/perfil/modo', sesion, async (req, res) => {
+    res.json({ modo: await usuariosService.obtenerModo(req.usuario) });
+  });
+  api.put('/perfil/modo', sesion, async (req, res) => {
+    await usuariosService.cambiarModo(req.usuario, req.body?.modo ?? null);
+    res.status(204).end();
+  });
   api.get('/usuarios/:id/foto', sesion, async (req, res) => {
     enviarImagen(res, await usuariosService.obtenerFoto(req.usuario, req.params.id));
   });

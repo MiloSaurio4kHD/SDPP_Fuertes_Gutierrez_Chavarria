@@ -11,12 +11,13 @@
   <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/estilos.css" rel="stylesheet">
   <!-- Aplica los colores guardados antes de pintar, para que no parpadee el tema por defecto. -->
-  <script>try { const v = JSON.parse(localStorage.getItem('tema-colores')); for (const k in v) document.documentElement.style.setProperty(k, v[k]); } catch { }</script>
+  <script>try { const m = localStorage.getItem('modo'); document.documentElement.dataset.bsTheme = (m ? m === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; const v = JSON.parse(localStorage.getItem('tema-colores')); for (const k in v) document.documentElement.style.setProperty(k, v[k]); } catch { }</script>
 </head>
 <body>
   <div class="marco">
     <aside class="lateral">
-      <div class="marca"><img id="logoEmpresa" src="img/logo.svg" alt="" width="36" height="36"><span id="nombreEmpresa">Gestión de fincas</span></div>
+      <div class="marca"><img id="logoEmpresa" src="img/logo.svg" alt="" width="36" height="36"><span id="nombreEmpresa">Gestión de fincas</span>
+        <button type="button" class="btn-modo" id="btnModo" aria-label="Modo oscuro" aria-pressed="false"></button></div>
       <nav aria-label="Secciones">
         <a class="nav-ico nav-dashboard" href="#dashboard" data-vista="dashboard">Dashboard</a>
         <a class="nav-ico nav-trabajadores" href="#trabajadores" data-vista="trabajadores">Trabajadores</a>
@@ -154,10 +155,10 @@
                 <input class="form-control" id="eNombre" name="nombre" maxlength="100" required>
                 <div class="invalid-feedback" data-campo="nombre"></div></div>
               <div class="col-md-4"><label class="form-label" for="eRuc">RUC <span class="text-body-secondary fw-normal">(opcional)</span></label>
-                <input class="form-control cifra" id="eRuc" name="ruc" inputmode="numeric" maxlength="13">
+                <input class="form-control cifra" id="eRuc" data-solo="digitos" autocomplete="off" name="ruc" inputmode="numeric" maxlength="13">
                 <div class="invalid-feedback" data-campo="ruc"></div></div>
               <div class="col-md-4"><label class="form-label" for="eTelefono">Teléfono <span class="text-body-secondary fw-normal">(opcional)</span></label>
-                <input class="form-control cifra" id="eTelefono" name="telefono" inputmode="numeric" maxlength="10">
+                <input class="form-control cifra" id="eTelefono" data-solo="digitos" autocomplete="off" name="telefono" inputmode="numeric" maxlength="10">
                 <div class="invalid-feedback" data-campo="telefono"></div></div>
               <div class="col-md-8"><label class="form-label" for="eCorreo">Correo <span class="text-body-secondary fw-normal">(opcional)</span></label>
                 <input class="form-control" id="eCorreo" name="correo" type="email">
@@ -167,7 +168,7 @@
                 <div class="invalid-feedback" data-campo="direccion"></div></div>
               <div class="col-md-4"><label class="form-label" for="eIva">IVA</label>
                 <div class="input-group has-validation">
-                  <input class="form-control cifra" id="eIva" name="iva" type="number" min="0" max="100" step="0.01" required>
+                  <input class="form-control cifra" id="eIva" name="iva" data-solo="decimal" data-decimales="2" inputmode="decimal" maxlength="6" autocomplete="off" required>
                   <span class="input-group-text">%</span>
                   <div class="invalid-feedback" data-campo="iva"></div>
                 </div>
@@ -232,19 +233,19 @@
           <div class="alert alert-danger d-none" role="alert" data-error-general></div>
           <div class="row g-3">
             <div class="col-md-4"><label class="form-label" for="tCedula">Cédula</label>
-              <input class="form-control cifra" id="tCedula" name="cedula" inputmode="numeric" maxlength="10" required>
+              <input class="form-control cifra" id="tCedula" data-solo="digitos" autocomplete="off" name="cedula" inputmode="numeric" maxlength="10" required>
               <div class="invalid-feedback" data-campo="cedula"></div></div>
             <div class="col-md-4"><label class="form-label" for="tNombres">Nombres</label>
-              <input class="form-control" id="tNombres" name="nombres" required>
+              <input class="form-control" id="tNombres" data-solo="letras" maxlength="60" name="nombres" required>
               <div class="invalid-feedback" data-campo="nombres"></div></div>
             <div class="col-md-4"><label class="form-label" for="tApellidos">Apellidos</label>
-              <input class="form-control" id="tApellidos" name="apellidos" required>
+              <input class="form-control" id="tApellidos" data-solo="letras" maxlength="60" name="apellidos" required>
               <div class="invalid-feedback" data-campo="apellidos"></div></div>
             <div class="col-md-4"><label class="form-label" for="tNacimiento">Fecha de nacimiento</label>
               <input class="form-control" id="tNacimiento" name="fechaNacimiento" type="date" required>
               <div class="invalid-feedback" data-campo="fechaNacimiento"></div></div>
             <div class="col-md-4"><label class="form-label" for="tCelular">Celular <span class="text-body-secondary fw-normal">(opcional)</span></label>
-              <input class="form-control cifra" id="tCelular" name="celular" inputmode="numeric" maxlength="10">
+              <input class="form-control cifra" id="tCelular" data-solo="digitos" autocomplete="off" name="celular" inputmode="numeric" maxlength="10">
               <div class="invalid-feedback" data-campo="celular"></div></div>
             <div class="col-md-4"><label class="form-label" for="tCorreo">Correo <span class="text-body-secondary fw-normal">(opcional)</span></label>
               <input class="form-control" id="tCorreo" name="correo" type="email">
@@ -252,7 +253,7 @@
             <div class="col-md-4"><label class="form-label" for="tTipo">Tipo de cuenta</label>
               <select class="form-select" id="tTipo" name="tipoCuenta"><option value="AHORROS">Ahorros</option><option value="CORRIENTE">Corriente</option></select></div>
             <div class="col-md-4"><label class="form-label" for="tCuenta">Cuenta Banco Pichincha</label>
-              <input class="form-control cifra" id="tCuenta" name="numeroCuenta" inputmode="numeric" maxlength="10" required>
+              <input class="form-control cifra" id="tCuenta" data-solo="digitos" autocomplete="off" name="numeroCuenta" inputmode="numeric" maxlength="10" required>
               <div class="invalid-feedback" data-campo="numeroCuenta"></div></div>
             <div class="col-md-4"><label class="form-label" for="tIngreso">Fecha de ingreso</label>
               <input class="form-control" id="tIngreso" name="fechaIngreso" type="date" required>
@@ -300,7 +301,7 @@
         <div class="modal-body">
           <div class="alert alert-danger d-none" role="alert" data-error-general></div>
           <div class="mb-3"><label class="form-label" for="uNombres">Nombre</label>
-            <input class="form-control" id="uNombres" name="nombres" required>
+            <input class="form-control" id="uNombres" data-solo="letras" maxlength="60" name="nombres" required>
             <div class="invalid-feedback" data-campo="nombres"></div></div>
           <div class="mb-3"><label class="form-label" for="uCorreo">Correo</label>
             <input class="form-control" id="uCorreo" name="correo" type="email" required>
