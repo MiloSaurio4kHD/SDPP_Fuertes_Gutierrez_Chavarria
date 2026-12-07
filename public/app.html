@@ -10,6 +10,8 @@
   <link href="vendor/fuente/700.css" rel="stylesheet">
   <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/estilos.css" rel="stylesheet">
+  <!-- Aplica los colores guardados antes de pintar, para que no parpadee el tema por defecto. -->
+  <script>try { const v = JSON.parse(localStorage.getItem('tema-vars')); for (const k in v) document.documentElement.style.setProperty(k, v[k]); } catch { }</script>
 </head>
 <body>
   <div class="marco">
@@ -20,6 +22,7 @@
         <a class="nav-ico nav-trabajadores" href="#trabajadores" data-vista="trabajadores">Trabajadores</a>
         <a class="nav-ico nav-usuarios" href="#usuarios" data-vista="usuarios" data-permiso="usuarios.gestionar" hidden>Usuarios</a>
         <a class="nav-ico nav-configuracion" href="#configuracion" data-vista="configuracion" data-permiso="usuarios.gestionar" hidden>Configuración</a>
+        <a class="nav-ico nav-personalizacion" href="#personalizacion" data-vista="personalizacion">Personalización</a>
       </nav>
       <div class="cuenta">
         <div class="cuenta-foto">
@@ -173,6 +176,35 @@
             <div class="config-acciones"><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
           </form>
         </div>
+      </section>
+
+      <!-- Personalización -->
+      <section id="vista-personalizacion" class="panel" hidden>
+        <div class="cabecera">
+          <div>
+            <h1>Personalización</h1>
+            <p>Colores de su cuenta. Solo cambian lo que usted ve.</p>
+          </div>
+        </div>
+        <form class="personalizar" id="formTema" novalidate>
+          <fieldset>
+            <legend>Temas predefinidos</legend>
+            <div class="temas" id="listaTemas"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Color por color</legend>
+            <div class="colores">
+              <label class="color"><input type="color" name="principal"><span><strong>Principal</strong><small>Barra lateral y cabeceras</small></span></label>
+              <label class="color"><input type="color" name="secundario"><span><strong>Secundario</strong><small>Botones, enlaces y avatares</small></span></label>
+              <label class="color"><input type="color" name="acento"><span><strong>Acento</strong><small>Sección activa y botones destacados</small></span></label>
+              <label class="color"><input type="color" name="fondo"><span><strong>Fondo</strong><small>Detrás de las tarjetas</small></span></label>
+            </div>
+            <p class="nota">El texto se pone blanco o negro según el color de fondo, para que siempre se lea. Los cambios se ven al instante; se guardan con el botón.</p>          </fieldset>
+          <div class="config-acciones">
+            <button type="button" class="btn btn-outline-primary" id="btnTemaDefecto">Volver al tema por defecto</button>
+            <button type="submit" class="btn btn-primary">Guardar colores</button>
+          </div>
+        </form>
       </section>
     </main>
   </div>

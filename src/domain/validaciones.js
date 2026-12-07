@@ -183,6 +183,20 @@ function validarDatosEmpresa(datos = {}) {
   return agruparErrores(reglas);
 }
 
+// Tema de colores: exactamente estos campos, cada uno en formato #rrggbb. null vuelve al tema por defecto.
+const CAMPOS_TEMA = ['principal', 'secundario', 'acento', 'fondo'];
+function validarTema(tema) {
+  if (tema === null) return ok();
+  if (typeof tema !== 'object' || Array.isArray(tema)) return error('El tema debe ser un objeto de colores.');
+  const claves = Object.keys(tema);
+  if (claves.length !== CAMPOS_TEMA.length || !CAMPOS_TEMA.every((c) => claves.includes(c))) {
+    return error(`El tema debe tener los colores: ${CAMPOS_TEMA.join(', ')}.`);
+  }
+  const malo = CAMPOS_TEMA.find((c) => typeof tema[c] !== 'string' || !/^#[0-9a-f]{6}$/i.test(tema[c]));
+  if (malo) return error(`El color ${malo} debe tener el formato #rrggbb.`);
+  return ok();
+}
+
 // Firmas de archivo: el tipo declarado debe coincidir con el contenido real.
 const FIRMAS = {
   'image/png': (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
@@ -223,4 +237,5 @@ module.exports = {
   validarIva,
   validarDatosEmpresa,
   leerImagen,
+  validarTema,
 };

@@ -60,6 +60,13 @@ function crearUsuariosRepo(query) {
       );
       return r.rows[0] || null;
     },
+    async actualizarTema(id, tema) {
+      await query('UPDATE usuarios SET tema = $2 WHERE id = $1', [id, tema === null ? null : JSON.stringify(tema)]);
+    },
+    async obtenerTema(id) {
+      const r = await query('SELECT tema FROM usuarios WHERE id = $1', [id]);
+      return r.rows[0]?.tema ?? null;
+    },
     async contarActivosConPermiso(fincaId, permiso) {
       const r = await query(
         `SELECT COUNT(*)::int AS total FROM usuarios u JOIN roles r ON r.id = u.rol_id

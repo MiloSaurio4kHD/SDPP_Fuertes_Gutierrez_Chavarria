@@ -65,6 +65,8 @@ ALTER TABLE fincas ADD COLUMN IF NOT EXISTS logo BYTEA;
 ALTER TABLE fincas ADD COLUMN IF NOT EXISTS logo_tipo VARCHAR(20);
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto BYTEA;
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_tipo VARCHAR(20);
+-- Colores elegidos por cada usuario; NULL usa el tema por defecto.
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS tema JSONB;
 
 CREATE INDEX IF NOT EXISTS idx_trabajadores_finca ON trabajadores (finca_id, activo);
 CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones (usuario_id);

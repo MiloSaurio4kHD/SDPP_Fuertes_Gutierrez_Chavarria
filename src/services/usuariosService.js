@@ -1,7 +1,7 @@
 const R = require('../config/reglas');
 const { ErrorNegocio } = require('../utils/errores');
 const { hashContrasena, tienePermiso } = require('../domain/seguridad');
-const { validarDatosUsuario, leerImagen } = require('../domain/validaciones');
+const { validarDatosUsuario, leerImagen, validarTema } = require('../domain/validaciones');
 const { normalizarNombre } = require('../domain/utilidades');
 
 const ADMIN = R.PERMISOS.GESTIONAR_USUARIOS;
@@ -77,6 +77,18 @@ function crearUsuariosService({ usuariosRepo }) {
       const img = leerImagen(imagen);
       if (!img.valido) throw new ErrorNegocio(img.mensaje, 400);
       await usuariosRepo.actualizarFoto(actor.id, img.tipo, img.datos);
+    },
+
+    // Cada usuario guarda sus propios colores; null vuelve al tema por defecto.
+    async cambiarTema(actor, tema) {
+      const v = validarTema(tema);
+      if (!v.valido) throw new ErrorNegocio(v.mensaje, 400);
+      const limpio = tema && Object.fromEntries(Object.entries(tema).map(([k, c]) => [k, c.toLowerCase()]));
+      await usuariosRepo.actualizarTema(actor.id, limpio);
+    },
+
+    async obtenerTema(actor) {
+      return usuariosRepo.obtenerTema(actor.id);
     },
 
     async obtenerFoto(actor, id) {
