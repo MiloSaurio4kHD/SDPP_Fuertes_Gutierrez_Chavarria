@@ -32,6 +32,7 @@ module.exports = Object.freeze({
   EDAD_MINIMA: 18,
 
   // Configuración de la empresa. IVA general vigente en Ecuador: 15 % (desde abril de 2024).
+  NOMBRE_EMPRESA_MAX: 100,
   RUC_PATRON: /^\d{10}001$/,
   TELEFONO_PATRON: /^0\d{8,9}$/,
   DIRECCION_MAX: 200,

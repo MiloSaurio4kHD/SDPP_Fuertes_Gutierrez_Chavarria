@@ -90,7 +90,7 @@ function crearRutasApi({ authService, usuariosService, trabajadoresService, empr
   api.get('/resumen', sesion, requierePermiso(P.VER_TRABAJADORES), async (req, res) => {
     res.json(await trabajadoresService.resumen(req.usuario));
   });
-  api.get('/trabajadores',sesion, requierePermiso(P.VER_TRABAJADORES), async (req, res) => {
+  api.get('/trabajadores', sesion, requierePermiso(P.VER_TRABAJADORES), async (req, res) => {
     res.json(await trabajadoresService.buscarTrabajadores(req.usuario, req.query));
   });
   const gestion = [sesion, requierePermiso(P.GESTIONAR_TRABAJADORES)];

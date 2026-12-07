@@ -1,9 +1,9 @@
 const R = require('../config/reglas');
 const { ErrorNegocio } = require('../utils/errores');
 const { validarDatosEmpresa, leerImagen } = require('../domain/validaciones');
-const { exigirPermiso } = require('./usuariosService');
+const { exigirPermiso } = require('./permisos');
 
-// La configuración la edita quien administra usuarios; cualquier usuario con sesión la puede leer.
+// RN-19. La configuración la edita quien administra usuarios; cualquier usuario con sesión la puede leer.
 const ADMIN = R.PERMISOS.GESTIONAR_USUARIOS;
 const textoONull = (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
 

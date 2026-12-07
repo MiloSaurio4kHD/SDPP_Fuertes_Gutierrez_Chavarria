@@ -2,7 +2,7 @@ const R = require('../config/reglas');
 const { ErrorNegocio } = require('../utils/errores');
 const { validarDatosTrabajador, validarFechaSalida } = require('../domain/validaciones');
 const { normalizarNombre, enmascararCuenta, paginar } = require('../domain/utilidades');
-const { exigirPermiso } = require('./usuariosService');
+const { exigirPermiso } = require('./permisos');
 
 const P = R.PERMISOS;
 const vacioANull = (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
@@ -23,6 +23,7 @@ function prepararTrabajador(datos) {
   };
 }
 
+// RN-22. Los listados nunca muestran la cuenta completa.
 function vistaListado(t) {
   return { ...t, numero_cuenta: enmascararCuenta(t.numero_cuenta) };
 }
@@ -67,6 +68,7 @@ function crearTrabajadoresService({ trabajadoresRepo, hoy = () => new Date() }) 
       exigirPermiso(actor, P.GESTIONAR_TRABAJADORES);
       validar(datos);
       const t = prepararTrabajador(datos);
+      // RN-10. Cédula única por finca.
       if (await trabajadoresRepo.existeCedula(actor.fincaId, t.cedula)) {
         throw new ErrorNegocio('Ya hay un trabajador con esa cédula en la finca.', 409, { cedula: 'Cédula ya registrada.' });
       }
@@ -78,6 +80,7 @@ function crearTrabajadoresService({ trabajadoresRepo, hoy = () => new Date() }) 
       const actual = await obtener(actor, id);
       validar(datos);
       const t = prepararTrabajador(datos);
+      // RN-09. El ingreso no puede quedar después de una salida registrada.
       if (actual.fecha_salida && t.fechaIngreso > actual.fecha_salida) {
         throw new ErrorNegocio('La fecha de ingreso no puede ser posterior a la de salida.', 400, {
           fechaIngreso: 'Posterior a la fecha de salida.',

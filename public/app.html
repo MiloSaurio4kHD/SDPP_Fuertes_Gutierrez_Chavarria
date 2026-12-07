@@ -11,14 +11,14 @@
   <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/estilos.css" rel="stylesheet">
   <!-- Aplica los colores guardados antes de pintar, para que no parpadee el tema por defecto. -->
-  <script>try { const v = JSON.parse(localStorage.getItem('tema-vars')); for (const k in v) document.documentElement.style.setProperty(k, v[k]); } catch { }</script>
+  <script>try { const v = JSON.parse(localStorage.getItem('tema-colores')); for (const k in v) document.documentElement.style.setProperty(k, v[k]); } catch { }</script>
 </head>
 <body>
   <div class="marco">
     <aside class="lateral">
       <div class="marca"><img id="logoEmpresa" src="img/logo.svg" alt="" width="36" height="36"><span id="nombreEmpresa">Gestión de fincas</span></div>
       <nav aria-label="Secciones">
-        <a class="nav-ico nav-resumen" href="#resumen" data-vista="resumen">Dashboard</a>
+        <a class="nav-ico nav-dashboard" href="#dashboard" data-vista="dashboard">Dashboard</a>
         <a class="nav-ico nav-trabajadores" href="#trabajadores" data-vista="trabajadores">Trabajadores</a>
         <a class="nav-ico nav-usuarios" href="#usuarios" data-vista="usuarios" data-permiso="usuarios.gestionar" hidden>Usuarios</a>
         <a class="nav-ico nav-configuracion" href="#configuracion" data-vista="configuracion" data-permiso="usuarios.gestionar" hidden>Configuración</a>
@@ -40,9 +40,9 @@
     </aside>
 
     <main>
-      <!-- Resumen -->
-      <section id="vista-resumen" hidden>
-        <div class="resumen-cabecera">
+      <!-- Dashboard -->
+      <section id="vista-dashboard" hidden>
+        <div class="dashboard-cabecera">
           <div>
             <h1>Dashboard</h1>
             <p id="fechaHoy"></p>
@@ -67,7 +67,7 @@
             <div class="reparto" id="rCuentas"></div>
           </article>
         </div>
-        <div class="resumen-fila">
+        <div class="dashboard-fila">
           <article class="tarjeta">
             <h2>Altas y bajas en los últimos 12 meses</h2>
             <div class="leyenda"><span class="serie-altas">Altas</span><span class="serie-bajas">Bajas</span></div>
@@ -209,6 +209,17 @@
     </main>
   </div>
 
+  <!-- Aviso al salir con cambios sin guardar -->
+  <dialog class="dialogo-cambios" id="dialogoCambios" aria-labelledby="tituloCambios" aria-describedby="textoCambios">
+    <h2 id="tituloCambios">Tiene cambios sin guardar</h2>
+    <p id="textoCambios">Si sale ahora, los cambios se perderán. ¿Quiere guardarlos?</p>
+    <div class="acciones">
+      <button type="button" class="btn btn-link" value="seguir">Seguir editando</button>
+      <button type="button" class="btn btn-outline-danger" value="descartar">Salir sin guardar</button>
+      <button type="button" class="btn btn-primary" value="guardar">Guardar y salir</button>
+    </div>
+  </dialog>
+
   <!-- Formulario de trabajador -->
   <div class="modal fade" id="modalTrabajador" tabindex="-1" aria-labelledby="tituloTrabajador" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
@@ -342,6 +353,15 @@
 
   <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app/comun.js"></script>
+  <script src="js/app/cambios-sin-guardar.js"></script>
+  <script src="js/app/navegacion.js"></script>
+  <script src="js/app/dashboard.js"></script>
+  <script src="js/app/trabajadores.js"></script>
+  <script src="js/app/usuarios.js"></script>
+  <script src="js/app/configuracion.js"></script>
+  <script src="js/app/personalizacion.js"></script>
+  <script src="js/app/cuenta.js"></script>
+  <script src="js/app/inicio.js"></script>
 </body>
 </html>

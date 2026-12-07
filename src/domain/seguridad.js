@@ -39,7 +39,7 @@ function estaBloqueado(usuario, ahora = new Date()) {
   return new Date(usuario.bloqueado_hasta) > ahora;
 }
 
-// Suma un intento fallido; al llegar al máximo bloquea la cuenta y reinicia el contador.
+// RN-12. Suma un intento fallido; al llegar al máximo bloquea la cuenta y reinicia el contador.
 function registrarFallo(intentosActuales, ahora = new Date()) {
   const intentos = (Number.isInteger(intentosActuales) && intentosActuales > 0 ? intentosActuales : 0) + 1;
   if (intentos >= R.INTENTOS_MAX) {

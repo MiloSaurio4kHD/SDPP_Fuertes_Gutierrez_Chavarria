@@ -19,6 +19,7 @@ function crearAuthService({ usuariosRepo, ahora = () => new Date() }) {
       const u = await usuariosRepo.buscarPorCorreo(correoNorm);
       if (!u) throw new ErrorNegocio(CREDENCIALES_INVALIDAS, 401);
       if (!u.activo) throw new ErrorNegocio('La cuenta está desactivada. Pida ayuda al administrador.', 403);
+      // RN-12. Cuenta bloqueada por intentos fallidos.
       if (S.estaBloqueado(u, ahora())) {
         throw new ErrorNegocio('La cuenta está bloqueada por intentos fallidos. Intente más tarde.', 423);
       }
@@ -58,6 +59,7 @@ function crearAuthService({ usuariosRepo, ahora = () => new Date() }) {
       }
       const v = validarContrasena(nueva);
       if (!v.valido) throw new ErrorNegocio(v.mensaje, 400, { nueva: v.mensaje });
+      // RN-11. La nueva contraseña debe ser distinta.
       if (actual === nueva) {
         throw new ErrorNegocio('La nueva contraseña debe ser distinta de la actual.', 400, { nueva: 'Es igual a la actual.' });
       }

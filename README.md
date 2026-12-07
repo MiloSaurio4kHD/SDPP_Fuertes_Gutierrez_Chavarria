@@ -341,12 +341,14 @@ db/inicializar.js             Crea tablas, roles base, la finca y el primer admi
 db/restablecer-admin.js       Restablece la contraseña del administrador y quita el bloqueo
 src/config/db.js              Conexión a PostgreSQL (variables PG* o DATABASE_URL)
 src/config/reglas.js          Reglas de negocio configurables (límites, intentos, edad mínima)
-src/domain/                   Validaciones, utilidades y seguridad (funciones puras)
+src/domain/validaciones/       Validaciones por área: contacto, trabajadores, usuarios, empresa, apariencia
+src/domain/                   Utilidades y seguridad (funciones puras)
 src/repositories/             Consultas SQL
-src/services/                 Reglas de negocio de autenticación, usuarios y trabajadores
+src/services/                 Reglas que consultan datos: autenticación, usuarios, trabajadores, empresa y permisos
 src/middleware/               Autenticación y permisos
 src/routes/api.js             Rutas REST bajo /api
-public/                       Interfaz web
+public/js/app/                Interfaz web, un archivo por sección (comun.js primero, inicio.js al final)
+docs/reglas-negocio.md        Catálogo de reglas de negocio (RN-xx) con su código y su prueba
 tests/                        Pruebas unitarias (Jest) y su guía
 neon.ts                       Configuración de Neon (generada por la CLI de Neon)
 .env.example                  Plantilla del archivo .env

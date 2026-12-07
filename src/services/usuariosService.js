@@ -3,17 +3,12 @@ const { ErrorNegocio } = require('../utils/errores');
 const { hashContrasena, tienePermiso } = require('../domain/seguridad');
 const { validarDatosUsuario, leerImagen, validarTema } = require('../domain/validaciones');
 const { normalizarNombre } = require('../domain/utilidades');
+const { exigirPermiso } = require('./permisos');
 
 const ADMIN = R.PERMISOS.GESTIONAR_USUARIOS;
 
-function exigirPermiso(actor, permiso) {
-  if (!actor || !tienePermiso(actor.permisos, permiso)) {
-    throw new ErrorNegocio('No tiene permiso para realizar esta acción.', 403);
-  }
-}
-
 function crearUsuariosService({ usuariosRepo }) {
-  // Impide que la finca se quede sin ningún usuario activo capaz de gestionar usuarios.
+  // RN-23. Impide que la finca se quede sin ningún usuario activo capaz de gestionar usuarios.
   async function protegerUltimoAdministrador(actor, usuario) {
     if (!usuario.activo || !tienePermiso(usuario.permisos, ADMIN)) return;
     const total = await usuariosRepo.contarActivosConPermiso(actor.fincaId, ADMIN);
@@ -110,4 +105,4 @@ function crearUsuariosService({ usuariosRepo }) {
   };
 }
 
-module.exports = { crearUsuariosService, exigirPermiso };
+module.exports = { crearUsuariosService };
