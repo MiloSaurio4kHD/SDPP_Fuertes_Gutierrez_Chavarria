@@ -1,7 +1,7 @@
 const R = require('../config/reglas');
 const { ErrorNegocio } = require('../utils/errores');
 const { hashContrasena, tienePermiso } = require('../domain/seguridad');
-const { validarDatosUsuario } = require('../domain/validaciones');
+const { validarDatosUsuario, leerImagen } = require('../domain/validaciones');
 const { normalizarNombre } = require('../domain/utilidades');
 
 const ADMIN = R.PERMISOS.GESTIONAR_USUARIOS;
@@ -69,6 +69,20 @@ function crearUsuariosService({ usuariosRepo }) {
         await usuariosRepo.eliminarSesionesDeUsuario(u.id);
       }
       await usuariosRepo.actualizarEstado(u.id, activo);
+    },
+
+    // Cada usuario cambia su propia foto; null la quita.
+    async cambiarFoto(actor, imagen) {
+      if (imagen === null) return usuariosRepo.actualizarFoto(actor.id, null, null);
+      const img = leerImagen(imagen);
+      if (!img.valido) throw new ErrorNegocio(img.mensaje, 400);
+      await usuariosRepo.actualizarFoto(actor.id, img.tipo, img.datos);
+    },
+
+    async obtenerFoto(actor, id) {
+      const foto = await usuariosRepo.obtenerFoto(Number(id), actor.fincaId);
+      if (!foto) throw new ErrorNegocio('El usuario no tiene foto.', 404);
+      return foto;
     },
 
     async asignarRol(actor, id, rolId) {

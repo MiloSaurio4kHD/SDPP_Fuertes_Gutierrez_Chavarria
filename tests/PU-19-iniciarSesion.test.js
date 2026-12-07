@@ -47,6 +47,7 @@ describe('PU-19 iniciarSesion()', () => {
       correo: 'ana@finca.test',
       rol: 'Admin',
       permisos: ['perfil.ver'],
+      tieneFoto: false,
     });
     const hashEsperado = crypto.createHash('sha256').update(r.token).digest('hex');
     expect(usuariosRepo.crearSesion).toHaveBeenCalledTimes(1);

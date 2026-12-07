@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const estado = { usuario: null, pagina: 1, paginas: 1, editandoId: null, bajaId: null, roles: [] };
+const estado = { usuario: null, version: Date.now(), pagina: 1, paginas: 1, editandoId: null, bajaId: null, roles: [] };
 const modal = (id) => bootstrap.Modal.getOrCreateInstance($(id));
 const puede = (permiso) => estado.usuario?.permisos.includes(permiso);
 const hoyISO = () => new Date().toLocaleDateString('en-CA');
@@ -7,10 +7,47 @@ const hoyISO = () => new Date().toLocaleDateString('en-CA');
 const fmtFecha = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 
 // Celda principal: iniciales, nombre y un dato secundario. El color depende del id.
-function persona(id, iniciales, nombre, detalle) {
-  const letras = iniciales.map((p) => String(p || '').trim().charAt(0)).join('').toUpperCase();
-  return `<div class="persona"><span class="avatar tono-${id % 4}" aria-hidden="true">${esc(letras)}</span>
+function persona(id, iniciales, nombre, detalle, foto) {
+  return `<div class="persona">${avatar(id, iniciales, foto)}
     <div><strong>${nombre}</strong><small>${detalle}</small></div></div>`;
+}
+
+// Foto si la hay; si no, las iniciales sobre un color que depende del id.
+function avatar(id, iniciales, foto) {
+  if (foto) return `<img class="avatar" src="${esc(foto)}" alt="" width="40" height="40">`;
+  const letras = iniciales.map((p) => String(p || '').trim().charAt(0)).join('').toUpperCase();
+  return `<span class="avatar tono-${id % 4}" aria-hidden="true">${esc(letras)}</span>`;
+}
+
+// ?v= obliga al navegador a pedir la imagen de nuevo después de cambiarla.
+const urlFoto = (u) => (u.tieneFoto ? `/api/usuarios/${u.id}/foto?v=${estado.version}` : null);
+
+// Reduce la imagen en el navegador antes de enviarla: menos datos y sin metadatos (EXIF, GPS).
+async function imagenReducida(archivo, lado) {
+  const bmp = await createImageBitmap(archivo);
+  const k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(bmp.width * k);
+  lienzo.height = Math.round(bmp.height * k);
+  lienzo.getContext('2d').drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
+  return lienzo.toDataURL('image/webp', 0.85);
+}
+
+// Abre el selector de archivos y envía la imagen reducida a la ruta indicada.
+function subirImagen(entrada, ruta, lado, alTerminar) {
+  entrada.addEventListener('change', async () => {
+    const archivo = entrada.files[0];
+    entrada.value = '';
+    if (!archivo) return;
+    try {
+      const imagen = await imagenReducida(archivo, lado).catch(() => { throw new Error('No se pudo leer la imagen.'); });
+      await api.put(ruta, { imagen });
+      estado.version = Date.now();
+      alTerminar(true);
+    } catch (err) {
+      avisar(err.message);
+    }
+  });
 }
 
 function avisar(texto) {
@@ -50,14 +87,15 @@ function datosDe(form) {
 // ---------- Navegación ----------
 function mostrarVista() {
   let vista = location.hash.slice(1) || 'resumen';
-  if (!['resumen', 'trabajadores', 'usuarios'].includes(vista)) vista = 'resumen';
-  if (vista === 'usuarios' && !puede('usuarios.gestionar')) vista = 'resumen';
+  if (!['resumen', 'trabajadores', 'usuarios', 'configuracion'].includes(vista)) vista = 'resumen';
+  if (['usuarios', 'configuracion'].includes(vista) && !puede('usuarios.gestionar')) vista = 'resumen';
   document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== `vista-${vista}`; });
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.dataset.vista === vista) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   if (vista === 'usuarios') cargarUsuarios();
+  else if (vista === 'configuracion') cargarConfiguracion();
   else if (vista === 'resumen') cargarResumen();
   else cargarTrabajadores();
 }
@@ -85,9 +123,9 @@ function graficoMeses(meses) {
   }).join('');
   return `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Altas y bajas por mes">
     <line class="base" x1="0" x2="${ancho}" y1="${alto - abajo}" y2="${alto - abajo}"></line>${barras}</svg>
-    <table class="visually-hidden"><caption>Altas y bajas por mes</caption>
+    <div class="visually-hidden"><table><caption>Altas y bajas por mes</caption>
       <tr><th>Mes</th><th>Altas</th><th>Bajas</th></tr>
-      ${meses.map((m) => `<tr><td>${m.mes}</td><td>${m.altas}</td><td>${m.bajas}</td></tr>`).join('')}</table>`;
+      ${meses.map((m) => `<tr><td>${m.mes}</td><td>${m.altas}</td><td>${m.bajas}</td></tr>`).join('')}</table></div>`;
 }
 
 async function cargarResumen() {
@@ -243,7 +281,7 @@ async function cargarUsuarios() {
       `<option value="${r.id}" ${r.nombre === rolActual ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
     tbody.innerHTML = usuarios.map((u) => `
       <tr class="${u.activo ? '' : 'inactivo'}">
-        <td class="principal">${persona(u.id, String(u.nombres).split(' '), `${esc(u.nombres)}${u.id === estado.usuario.id ? ' (usted)' : ''}`, esc(u.correo))}</td>
+        <td class="principal">${persona(u.id, String(u.nombres).split(' '), `${esc(u.nombres)}${u.id === estado.usuario.id ? ' (usted)' : ''}`, esc(u.correo), urlFoto(u))}</td>
         <td data-col="Rol"><select class="form-select form-select-sm rol tono-rol-${roles.findIndex((r) => r.nombre === u.rol) % 4}" data-rol="${u.id}" aria-label="Rol de ${esc(u.nombres)}">${opciones(u.rol)}</select></td>
         <td data-col="Estado"><span class="estado ${u.activo ? 'activo' : 'inactivo'}">${u.activo ? 'Activo' : 'Desactivado'}</span></td>
         <td class="acciones text-end">${u.id === estado.usuario.id ? '' : `<button class="btn btn-icono ico ${u.activo ? 'peligro ico-baja' : 'ico-activar'}" data-estado="${u.id}" data-activo="${!u.activo}" aria-label="${u.activo ? 'Desactivar' : 'Activar'} a ${esc(u.nombres)}" title="${u.activo ? 'Desactivar' : 'Activar'}"></button>`}</td>
@@ -299,7 +337,84 @@ $('formUsuario').addEventListener('submit', async (e) => {
   }
 });
 
+// ---------- Configuración ----------
+const urlLogo = (e) => (e.tieneLogo ? `/api/configuracion/logo?v=${estado.version}` : 'img/logo.svg');
+
+// Nombre y logo de la empresa en la barra lateral (los ven todos los usuarios).
+function pintarEmpresa(e) {
+  $('nombreEmpresa').textContent = e.nombre;
+  $('logoEmpresa').src = urlLogo(e);
+  $('vistaLogo').src = urlLogo(e);
+  $('btnQuitarLogo').hidden = !e.tieneLogo;
+}
+
+async function cargarConfiguracion() {
+  const form = $('formEmpresa');
+  limpiarErrores(form);
+  try {
+    const e = await api.get('/configuracion');
+    for (const campo of ['nombre', 'ruc', 'telefono', 'correo', 'direccion', 'iva']) form.elements[campo].value = e[campo] ?? '';
+    pintarEmpresa(e);
+  } catch (err) {
+    avisar(err.message);
+  }
+}
+
+$('formEmpresa').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    await api.put('/configuracion', datosDe(form));
+    limpiarErrores(form);
+    avisar('Configuración guardada.');
+    pintarEmpresa(await api.get('/configuracion'));
+  } catch (err) {
+    mostrarErrores(form, err);
+  }
+});
+
+$('btnLogo').addEventListener('click', () => $('archivoLogo').click());
+subirImagen($('archivoLogo'), '/configuracion/logo', 512, async () => {
+  avisar('Logo actualizado.');
+  pintarEmpresa(await api.get('/configuracion'));
+});
+$('btnQuitarLogo').addEventListener('click', async () => {
+  try {
+    await api.put('/configuracion/logo', { imagen: null });
+    avisar('Logo quitado.');
+    pintarEmpresa(await api.get('/configuracion'));
+  } catch (err) {
+    avisar(err.message);
+  }
+});
+
 // ---------- Cuenta ----------
+function pintarCuenta() {
+  const u = estado.usuario;
+  $('nombreUsuario').textContent = u.nombres;
+  $('rolUsuario').textContent = u.rol;
+  $('btnFoto').innerHTML = avatar(u.id, String(u.nombres).split(' '), urlFoto(u));
+  $('btnQuitarFoto').hidden = !u.tieneFoto;
+}
+
+async function fotoCambiada() {
+  estado.usuario = (await api.get('/auth/yo')).usuario;
+  pintarCuenta();
+  if (!$('vista-usuarios').hidden) cargarUsuarios();
+}
+
+$('btnFoto').addEventListener('click', () => $('archivoFoto').click());
+subirImagen($('archivoFoto'), '/perfil/foto', 256, () => { avisar('Foto actualizada.'); fotoCambiada(); });
+$('btnQuitarFoto').addEventListener('click', async () => {
+  try {
+    await api.put('/perfil/foto', { imagen: null });
+    avisar('Foto quitada.');
+    fotoCambiada();
+  } catch (err) {
+    avisar(err.message);
+  }
+});
+
 $('btnContrasena').addEventListener('click', () => {
   const form = $('formContrasena');
   form.reset();
@@ -329,8 +444,8 @@ $('btnSalir').addEventListener('click', async () => {
   } catch {
     return location.replace('index.html');
   }
-  $('nombreUsuario').textContent = estado.usuario.nombres;
-  $('rolUsuario').textContent = estado.usuario.rol;
+  pintarCuenta();
+  api.get('/configuracion').then(pintarEmpresa).catch(() => {});
   document.querySelectorAll('[data-permiso]').forEach((el) => { el.hidden = !puede(el.dataset.permiso); });
   window.addEventListener('hashchange', mostrarVista);
   mostrarVista();

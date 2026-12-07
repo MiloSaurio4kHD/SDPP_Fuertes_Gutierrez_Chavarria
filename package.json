@@ -8,9 +8,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node db/inicializar.js",
-    "test": "jest --verbose --passWithNoTests",
-    "test:reporte": "jest --verbose --json --outputFile=tests/resultados/resultados.json",
-    "test:cobertura": "jest --coverage"
+    "test": "node node_modules/jest/bin/jest.js --verbose --passWithNoTests",
+    "test:reporte": "node node_modules/jest/bin/jest.js --verbose --json --outputFile=tests/resultados/resultados.json",
+    "test:cobertura": "node node_modules/jest/bin/jest.js --coverage"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",

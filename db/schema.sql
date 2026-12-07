@@ -55,5 +55,16 @@ CREATE TABLE IF NOT EXISTS trabajadores (
   CONSTRAINT trabajador_fechas CHECK (fecha_salida IS NULL OR fecha_salida >= fecha_ingreso)
 );
 
+-- Configuración de la empresa y fotos de perfil (se agregan sin borrar datos existentes).
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS ruc CHAR(13);
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS direccion VARCHAR(200);
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS telefono VARCHAR(10);
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS correo VARCHAR(254);
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS iva NUMERIC(5, 2) NOT NULL DEFAULT 15;
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS logo BYTEA;
+ALTER TABLE fincas ADD COLUMN IF NOT EXISTS logo_tipo VARCHAR(20);
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto BYTEA;
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_tipo VARCHAR(20);
+
 CREATE INDEX IF NOT EXISTS idx_trabajadores_finca ON trabajadores (finca_id, activo);
 CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones (usuario_id);

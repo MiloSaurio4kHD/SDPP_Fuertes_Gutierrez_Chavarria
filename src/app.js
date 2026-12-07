@@ -7,6 +7,8 @@ const { crearRutasApi } = require('./routes/api');
 function crearApp(servicios) {
   const app = express();
   app.disable('x-powered-by');
+  // Las imágenes (base64) necesitan más espacio; el resto de la API conserva el límite bajo.
+  app.use(['/api/perfil/foto', '/api/configuracion/logo'], express.json({ limit: '1500kb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');

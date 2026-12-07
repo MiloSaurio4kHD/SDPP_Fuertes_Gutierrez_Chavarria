@@ -384,3 +384,36 @@ main { max-width: 1680px; padding: 2rem clamp(1rem, 2.5vw, 2.5rem); }
   .lateral nav { scrollbar-width: none; }
   .lateral nav::-webkit-scrollbar { display: none; }
 }
+
+/* ---------- Foto de perfil y configuración de la empresa ---------- */
+img.avatar { object-fit: cover; background: var(--hoja-clara); }
+.lateral .marca img { object-fit: contain; background: #fff; }
+.lateral .marca img[src$="logo.svg"] { background: none; }
+.cuenta-foto { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.35rem; }
+.cuenta-foto span:not(.avatar) { display: block; }
+.lateral .cuenta .foto-perfil { padding: 0; border-radius: 50%; text-decoration: none; position: relative; flex: none; }
+.lateral .cuenta .foto-perfil .avatar { width: 2.75rem; height: 2.75rem; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
+.lateral .cuenta .foto-perfil:hover .avatar { box-shadow: 0 0 0 2px var(--racimo); }
+/* Insignia de cámara: indica que la foto se puede cambiar. */
+.lateral .cuenta .foto-perfil::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 1.1rem; height: 1.1rem;
+  border-radius: 50%; background: var(--racimo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4433' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center / 0.7rem no-repeat; }
+.nav-configuracion { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
+
+.config { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2rem; padding: 1.75rem; }
+.config-logo { display: grid; gap: 0.5rem; align-content: start; }
+.config-logo h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.config-logo small { color: var(--tinta-suave); }
+.logo-vista { aspect-ratio: 1; display: grid; place-items: center; padding: 1rem; border: 1px dashed var(--linea-campo); border-radius: 16px;
+  background: repeating-conic-gradient(#f4f7f5 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
+.logo-vista img { width: 100%; height: 100%; object-fit: contain; }
+.config-acciones { margin-top: 1.5rem; display: flex; justify-content: flex-end; }
+#formEmpresa { max-width: 760px; }
+@media (max-width: 760px) { .config { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; } .config-logo { max-width: 240px; } }
+.lateral .cuenta > button { display: block; }
+.lateral .cuenta > button[hidden] { display: none; }
+@media (max-width: 860px) {
+  .cuenta-foto { width: 100%; margin: 0; }
+  .lateral .cuenta > button { display: inline-block; }
+  .lateral .cuenta > button[hidden] { display: none; }
+  .lateral .cuenta .foto-perfil .avatar { width: 2.25rem; height: 2.25rem; font-size: 0.85rem; }
+}

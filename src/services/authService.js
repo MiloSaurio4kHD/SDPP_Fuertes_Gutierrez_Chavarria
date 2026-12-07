@@ -5,7 +5,7 @@ const { validarContrasena } = require('../domain/validaciones');
 const CREDENCIALES_INVALIDAS = 'Correo o contraseña incorrectos.';
 
 function perfilPublico(u) {
-  return { id: u.id, fincaId: u.finca_id, nombres: u.nombres, correo: u.correo, rol: u.rol, permisos: u.permisos };
+  return { id: u.id, fincaId: u.finca_id, nombres: u.nombres, correo: u.correo, rol: u.rol, permisos: u.permisos, tieneFoto: Boolean(u.tiene_foto) };
 }
 
 // Las dependencias se inyectan para poder probar el servicio con dobles de prueba.

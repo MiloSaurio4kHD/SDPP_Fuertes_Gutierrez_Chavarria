@@ -31,6 +31,16 @@ module.exports = Object.freeze({
   // SUPUESTO: edad mínima para registrar a una persona de la finca.
   EDAD_MINIMA: 18,
 
+  // Configuración de la empresa. IVA general vigente en Ecuador: 15 % (desde abril de 2024).
+  RUC_PATRON: /^\d{10}001$/,
+  TELEFONO_PATRON: /^0\d{8,9}$/,
+  DIRECCION_MAX: 200,
+  IVA_MAX: 100,
+
+  // Fotos de perfil y logo: se reducen en el navegador; el servidor solo acepta estos formatos.
+  IMAGEN_TIPOS: ['image/png', 'image/jpeg', 'image/webp'],
+  IMAGEN_MAX_BYTES: 1024 * 1024,
+
   PAGINA_TAMANO_DEFECTO: 10,
   PAGINA_TAMANO_MAX: 50,
 

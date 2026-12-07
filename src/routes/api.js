@@ -5,7 +5,7 @@ const { perfilPublico } = require('../services/authService');
 
 const P = R.PERMISOS;
 
-function crearRutasApi({ authService, usuariosService, trabajadoresService }) {
+function crearRutasApi({ authService, usuariosService, trabajadoresService, empresaService }) {
   const api = express.Router();
   const sesion = requiereSesion(authService);
 
@@ -49,6 +49,33 @@ function crearRutasApi({ authService, usuariosService, trabajadoresService }) {
   });
   api.patch('/usuarios/:id/rol', admin, async (req, res) => {
     await usuariosService.asignarRol(req.usuario, req.params.id, req.body?.rolId);
+    res.status(204).end();
+  });
+
+  // Fotos de perfil: cada usuario cambia la suya; se ven dentro de la misma empresa.
+  const enviarImagen = (res, img) => {
+    res.set('Cache-Control', 'private, no-cache');
+    res.type(img.tipo).send(img.datos);
+  };
+  api.put('/perfil/foto', sesion, async (req, res) => {
+    await usuariosService.cambiarFoto(req.usuario, req.body?.imagen ?? null);
+    res.status(204).end();
+  });
+  api.get('/usuarios/:id/foto', sesion, async (req, res) => {
+    enviarImagen(res, await usuariosService.obtenerFoto(req.usuario, req.params.id));
+  });
+
+  // Configuración de la empresa
+  api.get('/configuracion', sesion, async (req, res) => res.json(await empresaService.obtener(req.usuario)));
+  api.put('/configuracion', admin, async (req, res) => {
+    await empresaService.actualizar(req.usuario, req.body);
+    res.status(204).end();
+  });
+  api.get('/configuracion/logo', sesion, async (req, res) => {
+    enviarImagen(res, await empresaService.obtenerLogo(req.usuario));
+  });
+  api.put('/configuracion/logo', admin, async (req, res) => {
+    await empresaService.cambiarLogo(req.usuario, req.body?.imagen ?? null);
     res.status(204).end();
   });
 

@@ -142,6 +142,65 @@ function validarDatosUsuario(datos = {}) {
   return agruparErrores(reglas);
 }
 
+// RUC: 13 dígitos que terminan en 001. Es opcional.
+function validarRuc(ruc) {
+  if (vacio(ruc)) return ok();
+  if (typeof ruc !== 'string' || !R.RUC_PATRON.test(ruc.trim())) {
+    return error('El RUC debe tener 13 dígitos y terminar en 001.');
+  }
+  return ok();
+}
+
+function validarIva(iva) {
+  const n = typeof iva === 'string' && iva.trim() !== '' ? Number(iva) : iva;
+  if (typeof n !== 'number' || !Number.isFinite(n)) return error('Ingrese el porcentaje de IVA.');
+  if (n < 0 || n > R.IVA_MAX) return error(`El IVA debe estar entre 0 y ${R.IVA_MAX} %.`);
+  if (Math.abs(Math.round(n * 100) - n * 100) > 1e-9) return error('Use máximo dos decimales en el IVA.');
+  return ok();
+}
+
+function validarNombreEmpresa(nombre) {
+  if (vacio(nombre)) return error('El nombre de la empresa es obligatorio.');
+  if (typeof nombre !== 'string' || nombre.trim().length < R.NOMBRE_MIN || nombre.trim().length > 100) {
+    return error(`Use entre ${R.NOMBRE_MIN} y 100 caracteres en el nombre.`);
+  }
+  return ok();
+}
+
+function validarDatosEmpresa(datos = {}) {
+  const textoOpcional = (v, prueba, mensaje) =>
+    (vacio(v) || (typeof v === 'string' && prueba(v.trim())) ? ok() : error(mensaje));
+  const reglas = {
+    nombre: validarNombreEmpresa(datos.nombre),
+    ruc: validarRuc(datos.ruc),
+    telefono: textoOpcional(datos.telefono, (t) => R.TELEFONO_PATRON.test(t),
+      'El teléfono debe tener 9 o 10 dígitos y empezar con 0.'),
+    correo: validarCorreo(datos.correo, { obligatorio: false }),
+    direccion: textoOpcional(datos.direccion, (t) => t.length <= R.DIRECCION_MAX,
+      `Use máximo ${R.DIRECCION_MAX} caracteres en la dirección.`),
+    iva: validarIva(datos.iva),
+  };
+  return agruparErrores(reglas);
+}
+
+// Firmas de archivo: el tipo declarado debe coincidir con el contenido real.
+const FIRMAS = {
+  'image/png': (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
+  'image/jpeg': (b) => b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+  'image/webp': (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP',
+};
+
+// Recibe una imagen como data URL; si es válida devuelve también su tipo y sus bytes.
+function leerImagen(dataUrl) {
+  if (typeof dataUrl !== 'string') return error('Envíe la imagen.');
+  const m = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl);
+  if (!m || !R.IMAGEN_TIPOS.includes(m[1])) return error('Use una imagen PNG, JPG o WEBP.');
+  const datos = Buffer.from(m[2], 'base64');
+  if (datos.length > R.IMAGEN_MAX_BYTES) return error('La imagen pesa más de 1 MB.');
+  if (!FIRMAS[m[1]](datos)) return error('El archivo no es una imagen válida.');
+  return { ...ok(), tipo: m[1], datos };
+}
+
 function agruparErrores(reglas) {
   const errores = {};
   for (const [campo, r] of Object.entries(reglas)) if (!r.valido) errores[campo] = r.mensaje;
@@ -160,4 +219,8 @@ module.exports = {
   validarFechaSalida,
   validarDatosTrabajador,
   validarDatosUsuario,
+  validarRuc,
+  validarIva,
+  validarDatosEmpresa,
+  leerImagen,
 };

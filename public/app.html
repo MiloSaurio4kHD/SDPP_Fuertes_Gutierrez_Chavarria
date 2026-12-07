@@ -14,16 +14,24 @@
 <body>
   <div class="marco">
     <aside class="lateral">
-      <div class="marca"><img src="img/logo.svg" alt="" width="36" height="36">Gestión de fincas</div>
+      <div class="marca"><img id="logoEmpresa" src="img/logo.svg" alt="" width="36" height="36"><span id="nombreEmpresa">Gestión de fincas</span></div>
       <nav aria-label="Secciones">
-        <a class="nav-ico nav-resumen" href="#resumen" data-vista="resumen">Resumen</a>
+        <a class="nav-ico nav-resumen" href="#resumen" data-vista="resumen">Dashboard</a>
         <a class="nav-ico nav-trabajadores" href="#trabajadores" data-vista="trabajadores">Trabajadores</a>
         <a class="nav-ico nav-usuarios" href="#usuarios" data-vista="usuarios" data-permiso="usuarios.gestionar" hidden>Usuarios</a>
+        <a class="nav-ico nav-configuracion" href="#configuracion" data-vista="configuracion" data-permiso="usuarios.gestionar" hidden>Configuración</a>
       </nav>
       <div class="cuenta">
-        <strong id="nombreUsuario"></strong>
-        <span id="rolUsuario"></span><br>
-        <button type="button" id="btnContrasena">Cambiar contraseña</button><br>
+        <div class="cuenta-foto">
+          <button type="button" class="foto-perfil" id="btnFoto" aria-label="Cambiar foto de perfil" title="Cambiar foto de perfil"></button>
+          <input type="file" id="archivoFoto" accept="image/png,image/jpeg,image/webp" hidden>
+          <div>
+            <strong id="nombreUsuario"></strong>
+            <span id="rolUsuario"></span>
+          </div>
+        </div>
+        <button type="button" id="btnQuitarFoto" hidden>Quitar foto</button>
+        <button type="button" id="btnContrasena">Cambiar contraseña</button>
         <button type="button" id="btnSalir">Salir</button>
       </div>
     </aside>
@@ -33,7 +41,7 @@
       <section id="vista-resumen" hidden>
         <div class="resumen-cabecera">
           <div>
-            <h1>Resumen de la finca</h1>
+            <h1>Dashboard</h1>
             <p id="fechaHoy"></p>
           </div>
         </div>
@@ -116,6 +124,54 @@
             <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
             <tbody id="filasUsuarios"></tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- Configuración -->
+      <section id="vista-configuracion" class="panel" hidden>
+        <div class="cabecera">
+          <div>
+            <h1>Configuración</h1>
+            <p>Datos de la empresa que aparecen en el sistema y en los pagos.</p>
+          </div>
+        </div>
+        <div class="config">
+          <div class="config-logo">
+            <h2>Logo</h2>
+            <div class="logo-vista"><img id="vistaLogo" src="img/logo.svg" alt="Logo de la empresa" width="160" height="160"></div>
+            <input type="file" id="archivoLogo" accept="image/png,image/jpeg,image/webp" hidden>
+            <button type="button" class="btn btn-outline-primary w-100" id="btnLogo">Subir logo</button>
+            <button type="button" class="btn btn-link w-100" id="btnQuitarLogo" hidden>Quitar logo</button>
+            <small>PNG, JPG o WEBP. Se reduce a 512 px.</small>
+          </div>
+          <form id="formEmpresa" novalidate>
+            <div class="alert alert-danger d-none" role="alert" data-error-general></div>
+            <div class="row g-3">
+              <div class="col-md-8"><label class="form-label" for="eNombre">Nombre de la empresa</label>
+                <input class="form-control" id="eNombre" name="nombre" maxlength="100" required>
+                <div class="invalid-feedback" data-campo="nombre"></div></div>
+              <div class="col-md-4"><label class="form-label" for="eRuc">RUC <span class="text-body-secondary fw-normal">(opcional)</span></label>
+                <input class="form-control cifra" id="eRuc" name="ruc" inputmode="numeric" maxlength="13">
+                <div class="invalid-feedback" data-campo="ruc"></div></div>
+              <div class="col-md-4"><label class="form-label" for="eTelefono">Teléfono <span class="text-body-secondary fw-normal">(opcional)</span></label>
+                <input class="form-control cifra" id="eTelefono" name="telefono" inputmode="numeric" maxlength="10">
+                <div class="invalid-feedback" data-campo="telefono"></div></div>
+              <div class="col-md-8"><label class="form-label" for="eCorreo">Correo <span class="text-body-secondary fw-normal">(opcional)</span></label>
+                <input class="form-control" id="eCorreo" name="correo" type="email">
+                <div class="invalid-feedback" data-campo="correo"></div></div>
+              <div class="col-12"><label class="form-label" for="eDireccion">Dirección <span class="text-body-secondary fw-normal">(opcional)</span></label>
+                <input class="form-control" id="eDireccion" name="direccion" maxlength="200">
+                <div class="invalid-feedback" data-campo="direccion"></div></div>
+              <div class="col-md-4"><label class="form-label" for="eIva">IVA</label>
+                <div class="input-group has-validation">
+                  <input class="form-control cifra" id="eIva" name="iva" type="number" min="0" max="100" step="0.01" required>
+                  <span class="input-group-text">%</span>
+                  <div class="invalid-feedback" data-campo="iva"></div>
+                </div>
+                <div class="form-text">Tarifa general en Ecuador: 15 %.</div></div>
+            </div>
+            <div class="config-acciones"><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
+          </form>
         </div>
       </section>
     </main>

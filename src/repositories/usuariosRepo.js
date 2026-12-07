@@ -1,7 +1,7 @@
 // Acceso a datos de usuarios, roles y sesiones. Recibe la función query para poder sustituirla en pruebas.
 function crearUsuariosRepo(query) {
   const COLUMNAS = `u.id, u.finca_id, u.rol_id, u.nombres, u.correo, u.activo,
-                    u.intentos_fallidos, u.bloqueado_hasta, u.creado_en,
+                    u.intentos_fallidos, u.bloqueado_hasta, u.creado_en, (u.foto IS NOT NULL) AS tiene_foto,
                     r.nombre AS rol, r.permisos`;
   return {
     async buscarPorCorreo(correo) {
@@ -49,6 +49,16 @@ function crearUsuariosRepo(query) {
     },
     async actualizarRol(id, rolId) {
       await query('UPDATE usuarios SET rol_id = $2 WHERE id = $1', [id, rolId]);
+    },
+    async actualizarFoto(id, tipo, datos) {
+      await query('UPDATE usuarios SET foto_tipo = $2, foto = $3 WHERE id = $1', [id, tipo, datos]);
+    },
+    async obtenerFoto(id, fincaId) {
+      const r = await query(
+        'SELECT foto_tipo AS tipo, foto AS datos FROM usuarios WHERE id = $1 AND finca_id = $2 AND foto IS NOT NULL',
+        [id, fincaId],
+      );
+      return r.rows[0] || null;
     },
     async contarActivosConPermiso(fincaId, permiso) {
       const r = await query(

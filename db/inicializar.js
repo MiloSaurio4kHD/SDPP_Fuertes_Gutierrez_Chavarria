@@ -32,11 +32,12 @@ async function main() {
         [P.VER_PERFIL],
       ],
     );
-    const finca = await cliente.query(
-      `INSERT INTO fincas (nombre) VALUES ($1)
-       ON CONFLICT (nombre) DO UPDATE SET nombre = EXCLUDED.nombre RETURNING id`,
-      [FINCA_NOMBRE.trim()],
-    );
+    // La finca se crea solo si aún no hay ninguna: así, renombrarla desde Configuración no
+    // provoca que una nueva ejecución cree otra con FINCA_NOMBRE.
+    let finca = await cliente.query('SELECT id FROM fincas ORDER BY id LIMIT 1');
+    if (!finca.rowCount) {
+      finca = await cliente.query('INSERT INTO fincas (nombre) VALUES ($1) RETURNING id', [FINCA_NOMBRE.trim()]);
+    }
     const rol = await cliente.query(`SELECT id FROM roles WHERE nombre = 'Administrador'`);
     const hash = await hashContrasena(ADMIN_CONTRASENA);
     const admin = await cliente.query(
