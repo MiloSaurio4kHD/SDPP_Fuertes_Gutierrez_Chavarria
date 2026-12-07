@@ -62,7 +62,7 @@ si una regla cambia, se cambia ahí y no en el código.
 | RN-20 | Fotos y logo: PNG, JPG o WEBP, máximo 1 MB, y el contenido real debe coincidir con el tipo declarado. | `validaciones/apariencia.js` · `leerImagen` | — |
 | RN-21 | Cada usuario tiene sus propios colores (principal, secundario, acento, fondo, en `#rrggbb`). El texto sobre cada color se elige automáticamente, blanco o negro, según el contraste. | `validarTema`; contraste en `public/js/app/personalizacion.js` | — |
 
-| RN-24 | Cada usuario elige modo claro u oscuro y se guarda en su cuenta (lo ve igual en cualquier equipo). Si nunca eligió, sigue al sistema operativo. El modo oscuro se calcula a partir de los colores del usuario. | `validarModo`, `usuariosService.cambiarModo` · `CHECK (modo IN ('claro','oscuro'))` | — |
+| RN-24 | Cada usuario elige modo claro u oscuro y se guarda en su cuenta (lo ve igual en cualquier equipo). Si nunca eligió, sigue al sistema operativo. El modo oscuro toma el tono del color principal (Océano → azul marino, Tierra → café) con fondos oscuros y textos claros de ese tono, con contraste de al menos 4,5:1. | `validarModo`, `usuariosService.cambiarModo` · `CHECK (modo IN ('claro','oscuro'))` | — |
 
 ## Formato de números
 

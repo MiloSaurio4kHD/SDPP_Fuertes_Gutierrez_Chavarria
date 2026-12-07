@@ -40,18 +40,52 @@ function legible(color, fondo, tinta) {
   return tinta;
 }
 
-// Neutros de cada modo. En oscuro, fondo y superficies llevan un toque del color de fondo elegido.
-const NEUTROS = {
-  claro: { tinta: TINTA, tintaSuave: '#52605a', linea: '#cfdcd3', lineaCampo: '#7d9185', alerta: '#b3261e', tierra: '#8a5a3b' },
-  oscuro: { tinta: '#e3eae6', tintaSuave: '#a5b2ab', linea: '#33403a', lineaCampo: '#62726a', alerta: '#ff8a80', tierra: '#d9a27c' },
-};
+// Conversión #rrggbb <-> HSL (h en grados, s y l de 0 a 1), para oscurecer conservando el tono.
+function hexAHsl(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (d === 0) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s, l };
+}
+function hslAHex({ h, s, l }) {
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    const c = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(c * 255).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
 
-// Variables CSS de un tema. En modo oscuro cada color se convierte a su versión oscura.
+// Neutros del modo claro (los del diseño original).
+const NEUTROS_CLARO = { tinta: TINTA, tintaSuave: '#52605a', linea: '#cfdcd3', lineaCampo: '#7d9185', alerta: '#b3261e', tierra: '#8a5a3b' };
+
+// Modo oscuro con el tono de la paleta: se toma el matiz del color principal (Océano -> azul marino,
+// Uva -> morado, Tierra -> café) y se construyen fondos oscuros y textos claros de ese mismo matiz.
+// La saturación se limita para que los fondos no cansen la vista; una paleta gris queda gris.
+function neutrosOscuros(t) {
+  const { h, s } = hexAHsl(t.principal);
+  const tono = (sat, l) => hslAHex({ h, s: Math.min(s, sat), l });
+  return {
+    principal: tono(0.6, Math.min(hexAHsl(t.principal).l, 0.17)),
+    fondo: tono(0.45, 0.075),
+    superficie: tono(0.35, 0.12),
+    tinta: tono(0.25, 0.92),
+    tintaSuave: tono(0.18, 0.72),
+    linea: tono(0.25, 0.22),
+    lineaCampo: tono(0.18, 0.42),
+    alerta: '#ff8a80',
+    tierra: '#d9a27c',
+  };
+}
+
+// Variables CSS de un tema. En modo oscuro cada color se convierte a su versión oscura del mismo tono.
 function variablesTema(t, oscuro = false) {
-  const n = NEUTROS[oscuro ? 'oscuro' : 'claro'];
-  const principal = oscuro ? mezclar(t.principal, '#000000', 0.45) : t.principal;
-  const fondo = oscuro ? mezclar('#0e1311', t.fondo, 0.06) : t.fondo;
-  const superficie = oscuro ? mezclar('#19201d', t.fondo, 0.06) : '#ffffff';
+  const n = oscuro ? neutrosOscuros(t) : NEUTROS_CLARO;
+  const principal = oscuro ? n.principal : t.principal;
+  const fondo = oscuro ? n.fondo : t.fondo;
+  const superficie = oscuro ? n.superficie : '#ffffff';
   const sobre = textoSobre(principal);
   const rgb = [1, 3, 5].map((i) => parseInt(t.secundario.slice(i, i + 2), 16)).join(', ');
   return {
