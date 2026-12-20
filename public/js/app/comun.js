@@ -99,7 +99,7 @@ function formatearNumero(numero, decimales = 2) {
 }
 
 // Proporción como porcentaje entero, con espacio antes del signo: porcentaje(0.5) -> '50 %'.
-const porcentaje = (proporcion) => `${formatearNumero(Math.round(proporcion * 100), 0)} %`;
+const porcentaje = (proporcion) => `${formatearNumero(Math.round(proporcion * 100), 0)}\u00A0%`;
 
 // Número para un campo editable: sin separador de miles, para que se pueda corregir sin estorbos.
 const numeroParaCampo = (numero, decimales = 2) =>
