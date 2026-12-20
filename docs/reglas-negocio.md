@@ -43,16 +43,16 @@ si una regla cambia, se cambia ahí y no en el código.
 | RN-12 | Tras 5 intentos fallidos la cuenta se bloquea 15 minutos. **SUPUESTO** (valores). | `seguridad.js` · `registrarFallo`, `estaBloqueado` | PU-16, PU-17, PU-19 |
 | RN-13 | La sesión dura 8 horas; solo se guarda el hash del token. **SUPUESTO** (duración). | `seguridad.js` · `calcularExpiracion`, `sesionVigente` | — |
 | RN-14 | Cada acción exige su permiso: `usuarios.gestionar` (usuarios y configuración), `trabajadores.gestionar`, `trabajadores.ver`, `perfil.ver`. Los roles iniciales son Administrador y Trabajador. | `exigirPermiso`, `tienePermiso` | — |
-| RN-15 | El correo de usuario es único. Nadie puede desactivar su propia cuenta. | `usuariosService` · `UNIQUE (correo)` | PU-11 |
-| RN-23 | La finca siempre conserva al menos un administrador activo (no se le puede quitar el rol ni desactivar al último). | `usuariosService` · `protegerUltimoAdministrador` | — |
+| RN-15 | El correo de usuario es único. Nadie puede desactivar su propia cuenta. | `usuariosService` · `UNIQUE (correo)` | PU-11, PU-21, PU-22 |
+| RN-23 | La finca siempre conserva al menos un administrador activo (no se le puede quitar el rol ni desactivar al último). | `usuariosService` · `protegerUltimoAdministrador` | PU-22 |
 
 ## Empresa (configuración)
 
 | ID | Regla | Código | Prueba |
 |---|---|---|---|
-| RN-16 | El nombre de la empresa es obligatorio, de 2 a 100 caracteres y único. | `validaciones/empresa.js` · `validarNombreEmpresa`, `empresaService.actualizar` | — |
-| RN-17 | El RUC es opcional; si se escribe, tiene 13 dígitos y termina en 001. Teléfono opcional: 9 o 10 dígitos empezando con 0. Dirección: máximo 200 caracteres. | `validarRuc`, `validarDatosEmpresa` | — |
-| RN-18 | El IVA está entre 0 y 100 %, con máximo dos decimales. Por defecto 15 % (tarifa general vigente en Ecuador desde abril de 2024). | `validarIva` | — |
+| RN-16 | El nombre de la empresa es obligatorio, de 2 a 100 caracteres y único. | `validaciones/empresa.js` · `validarNombreEmpresa`, `empresaService.actualizar` | PU-24 |
+| RN-17 | El RUC es opcional; si se escribe, tiene 13 dígitos y termina en 001. Teléfono opcional: 9 o 10 dígitos empezando con 0. Dirección: máximo 200 caracteres. | `validarRuc`, `validarDatosEmpresa` | PU-23, PU-24 |
+| RN-18 | El IVA está entre 0 y 100 %, con máximo dos decimales. Por defecto 15 % (tarifa general vigente en Ecuador desde abril de 2024). | `validarIva` | PU-23 |
 | RN-19 | Solo quien gestiona usuarios edita la configuración; cualquier usuario con sesión la puede ver. | `empresaService` | — |
 
 ## Apariencia
@@ -70,4 +70,4 @@ si una regla cambia, se cambia ahí y no en el código.
 |---|---|---|---|
 | RN-25 | La interfaz muestra y recibe los números con el formato de Ecuador (NTE INEN 48): coma decimal y miles separados con espacio (`1 234,56`), porcentajes con espacio antes del signo (`15 %`). Al escribir, el punto se convierte en coma. La API usa siempre números JSON. | `public/js/app/comun.js` · `formatearNumero`, `leerNumero`, `data-solo="decimal"` | — |
 
-Las reglas sin prueba en la columna «Prueba» no están cubiertas por las 20 unidades actuales.
+Las reglas sin prueba en la columna «Prueba» no están cubiertas por las 24 unidades actuales.
