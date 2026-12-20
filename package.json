@@ -10,7 +10,8 @@
     "db:init": "node db/inicializar.js",
     "test": "node node_modules/jest/bin/jest.js --verbose --passWithNoTests",
     "test:reporte": "node node_modules/jest/bin/jest.js --verbose --json --outputFile=tests/resultados/resultados.json",
-    "test:cobertura": "node node_modules/jest/bin/jest.js --coverage"
+    "test:cobertura": "node node_modules/jest/bin/jest.js --coverage",
+    "lint": "eslint src public/js db tests"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
@@ -23,13 +24,16 @@
     "pg": "^8.13.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "jest": "^29.7.0"
   },
   "jest": {
     "testEnvironment": "node",
     "roots": [
-     "<rootDir>/tests",
-     "<rootDir>/src"
+      "<rootDir>/tests",
+      "<rootDir>/src"
     ],
     "testMatch": [
       "**/*.test.js"

@@ -10,7 +10,7 @@ function graficoMeses(meses) {
     const [anio, mes] = m.mes.split('-');
     const etiqueta = `${MESES[mes - 1]} ${anio}`;
     const x = i * paso + paso / 2;
-    const una = (v, dx, clase, nombre) => (v === 0 ? '' : `
+    const una = (v, dx, clase) => (v === 0 ? '' : `
       <rect class="${clase}" x="${x + dx}" y="${y(v)}" width="${barra}" height="${alto - abajo - y(v)}" rx="3"></rect>
       <text class="valor" x="${x + dx + barra / 2}" y="${y(v) - 5}">${v}</text>`);
     return `<g><title>${etiqueta}: ${m.altas} altas, ${m.bajas} bajas</title>

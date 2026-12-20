@@ -2,6 +2,16 @@
 const R = require('../../config/reglas');
 const { ok, error, vacio } = require('./resultado');
 
+function calcularDigitoVerificador(c) {
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    let producto = Number(c[i]) * (i % 2 === 0 ? 2 : 1);
+    if (producto > 9) producto -= 9;
+    suma += producto;
+  }
+  return (10 - (suma % 10)) % 10;
+}
+
 // RN-01. Cédula ecuatoriana de persona natural (algoritmo módulo 10).
 function validarCedula(cedula) {
   if (vacio(cedula)) return error('La cédula es obligatoria.');
@@ -15,13 +25,8 @@ function validarCedula(cedula) {
     return error('El código de provincia de la cédula no es válido.');
   }
   if (Number(c[2]) > 5) return error('El tercer dígito no corresponde a una persona natural.');
-  let suma = 0;
-  for (let i = 0; i < 9; i++) {
-    let producto = Number(c[i]) * (i % 2 === 0 ? 2 : 1);
-    if (producto > 9) producto -= 9;
-    suma += producto;
-  }
-  const verificador = (10 - (suma % 10)) % 10;
+  
+  const verificador = calcularDigitoVerificador(c);
   if (verificador !== Number(c[9])) return error('El dígito verificador de la cédula no es correcto.');
   return ok();
 }
