@@ -26,6 +26,7 @@ roles con permisos, registro de trabajadores con su cuenta bancaria y un resumen
 12. [Solución de problemas](#12-solución-de-problemas)
 13. [Estructura del proyecto](#13-estructura-del-proyecto)
 14. [Reglas pendientes de confirmar](#14-reglas-pendientes-de-confirmar)
+15. [Verificación y validación (primer corte)](#15-verificación-y-validación-primer-corte)
 
 ---
 
@@ -245,7 +246,7 @@ No necesitan PostgreSQL, ni la base de datos, ni el servidor encendido.
 | `npx jest tests/PU-01` | Ejecuta solo los archivos de la unidad PU-01. |
 
 Las pruebas van en `tests/` con nombres como `PU-01-validarCedula.test.js`, y cada caso lleva su ID en el nombre
-(`PU-01-CP-01 ...`). Las 20 unidades y la forma de simular repositorios y fechas están en
+(`PU-01-CP-01 ...`). Las 24 unidades (PU-01 a PU-24) y la forma de simular repositorios y fechas están en
 [`tests/GUIA-PRUEBAS.md`](tests/GUIA-PRUEBAS.md).
 
 Después de cambiar el código, se vuelve a ejecutar `npm test`: esa es la prueba de regresión.
@@ -353,6 +354,7 @@ src/routes/api.js             Rutas REST bajo /api
 public/js/app/                Interfaz web, un archivo por sección (comun.js primero, inicio.js al final)
 docs/reglas-negocio.md        Catálogo de reglas de negocio (RN-xx) con su código y su prueba
 tests/                        Pruebas unitarias (Jest) y su guía
+docs/deberes/                 Actividades 1 a 6 de V&V del primer corte (PDF)
 neon.ts                       Configuración de Neon (generada por la CLI de Neon)
 .env.example                  Plantilla del archivo .env
 ```
@@ -363,3 +365,31 @@ neon.ts                       Configuración de Neon (generada por la CLI de Neo
 
 En `src/config/reglas.js` hay valores marcados como SUPUESTO: política de contraseñas, bloqueo tras 5 intentos
 durante 15 minutos, sesión de 8 horas y edad mínima de 18 años. Deben confirmarse con la administración de la finca.
+
+---
+
+## 15. Verificación y validación (primer corte)
+
+Docente: Ing. José Steven Cordero Bazurto.
+
+### Evidencias en el repositorio
+
+| Ruta | Contenido |
+|---|---|
+| `tests/` | 24 pruebas unitarias (PU-01 a PU-24) con Jest |
+| `tests/GUIA-PRUEBAS.md` | Guía para ejecutar e interpretar las pruebas |
+| `tests/resultados/cobertura/` | Último informe de cobertura generado |
+| `docs/reglas-negocio.md` | Catálogo de reglas de negocio con trazabilidad a las pruebas |
+| `docs/deberes/` | Actividades 1 a 6: fundamentos, estrategia, métricas, verificación de requisitos y diseño, análisis estático y pruebas unitarias |
+
+### Manejo de excepciones
+
+- **Validaciones de dominio** (`src/domain/validaciones/`): revisan cada dato antes de guardarlo (cédula, celular, fechas, cuenta bancaria) y devuelven el error indicando el campo.
+- **Servicios** (`src/services/`): lanzan `ErrorNegocio` (`src/utils/errores.js`) con su código HTTP: 400 dato inválido, 401 credenciales incorrectas, 403 sin permiso, 404 no existe, 409 duplicado y 423 cuenta bloqueada.
+- **Manejador central** (`src/app.js`): devuelve al usuario un mensaje claro. Si el error es inesperado responde 500 con un mensaje genérico y deja el detalle solo en la consola del servidor.
+- **Conexión a la base de datos** (`src/config/db.js`): `pool.on('error')` registra la caída de una conexión inactiva de PostgreSQL sin detener la aplicación.
+
+### Gestión del proyecto
+
+El trabajo se organizó con Scrum en Jira, en sprints semanales del 26 de octubre al 20 de diciembre de 2026:
+https://sdpp-fuertes-gutierrez-chavarria.atlassian.net/jira/software/projects/SDPP/boards/1
