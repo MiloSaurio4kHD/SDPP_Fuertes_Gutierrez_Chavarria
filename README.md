@@ -244,6 +244,7 @@ No necesitan PostgreSQL, ni la base de datos, ni el servidor encendido.
 | `npm run test:reporte` | Igual, y guarda `tests/resultados/resultados.json` con el estado y la duración de cada caso. |
 | `npm run test:cobertura` | Mide qué parte del código ejecutan las pruebas (informe en `tests/resultados/cobertura/index.html`). |
 | `npx jest tests/PU-01` | Ejecuta solo los archivos de la unidad PU-01. |
+| `npm run lint` | Análisis estático del código con ESLint (configuración en `eslint.config.js`). |
 
 Las pruebas van en `tests/` con nombres como `PU-01-validarCedula.test.js`, y cada caso lleva su ID en el nombre
 (`PU-01-CP-01 ...`). Las 24 unidades (PU-01 a PU-24) y la forma de simular repositorios y fechas están en
@@ -380,6 +381,8 @@ Docente: Ing. José Steven Cordero Bazurto.
 | `tests/GUIA-PRUEBAS.md` | Guía para ejecutar e interpretar las pruebas |
 | `tests/resultados/cobertura/` | Último informe de cobertura generado |
 | `docs/reglas-negocio.md` | Catálogo de reglas de negocio con trazabilidad a las pruebas |
+| `eslint.config.js` | Configuración de ESLint para el análisis estático |
+| `docs/evidencias/` | Reportes de ESLint: inicial, tras configurar y final |
 | `docs/deberes/` | Actividades 1 a 6: fundamentos, estrategia, métricas, verificación de requisitos y diseño, análisis estático y pruebas unitarias |
 
 ### Manejo de excepciones
